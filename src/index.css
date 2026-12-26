@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Gilda Display', Georgia, serif;
+
+  --color-ink: #151413;
+  --color-panel: #1f1d1b;
+  --color-line: #38342f;
+  --color-stone: #d9d0c3;
+  --color-muted: #aaa195;
+  --color-lamp: #dba868;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ink font-sans text-stone antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lamp);
+    outline-offset: 3px;
+  }
+}
+
+/* Header links: an underline is drawn in, and a rounded box grows around it. */
+@utility nav-pill {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: rgb(255 255 255 / 0.16);
+    opacity: 0;
+    transform: scale(0.82, 0.6);
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--ease-out-soft);
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &[aria-current='page']::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility nav-underline {
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1.5px;
+  padding-bottom: 3px;
+  transition: background-size 0.45s var(--ease-out-soft);
+
+  .nav-pill:hover &,
+  .nav-pill:focus-visible &,
+  .nav-pill[aria-current='page'] & {
+    background-position: 0 100%;
+    background-size: 100% 1.5px;
+  }
+}
+
+/* Two stacked arrows: one flies out to the right while the other follows in
+   from the left and stops where the first one started. */
+@utility nav-arrow {
+  display: grid;
+  overflow: hidden;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition: transform 0.55s var(--ease-out-soft);
+  }
+
+  & > :last-child {
+    transform: translateX(-130%);
+  }
+
+  .nav-pill:hover & > :first-child,
+  .nav-pill:focus-visible & > :first-child {
+    transform: translateX(130%);
+  }
+
+  .nav-pill:hover & > :last-child,
+  .nav-pill:focus-visible & > :last-child {
+    transform: none;
+  }
+}
+
+/* The name stands behind the villa; sizes are in the scene's own units. */
+.hero-word {
+  font-size: 490px;
+  transform: translate(70px, 368px);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hero-word {
+    font-size: 340px;
+    transform: translateY(385px);
+  }
+}
+
+@media (max-aspect-ratio: 3/5) {
+  .hero-word {
+    font-size: 205px;
+    transform: translateY(335px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 1.5s var(--ease-out-soft) both;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+}
