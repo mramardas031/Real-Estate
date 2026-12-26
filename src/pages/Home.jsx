@@ -33,10 +33,10 @@ function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-ink/95 via-ink/55 to-transparent lg:h-2/5 lg:from-ink/90 lg:via-ink/45" />
         <div className="relative flex flex-col gap-6 p-6 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div>
-            <h1 className="font-display text-4xl leading-[1.1] text-white lg:text-5xl">Homes raised with care.</h1>
+            <h1 className="text-3xl leading-tight font-medium tracking-tight text-white lg:text-4xl xl:text-[2.75rem]">Homes raised with care.</h1>
             <p className="mt-3 max-w-md text-lg text-stone">Modern villas and apartments, designed and built by one team.</p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
             <ArrowLink to="/projects">View Projects</ArrowLink>
             <ArrowLink to="/contact" variant="outline">
               Book a Site Visit

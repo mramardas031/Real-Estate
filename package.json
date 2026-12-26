@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/hanken-grotesk": "^6.0.0",
     "@fontsource/gilda-display": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",

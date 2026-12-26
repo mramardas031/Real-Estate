@@ -26,16 +26,6 @@ export const SearchIcon = (props) => (
     <path d="m16 16 4.5 4.5" />
   </Icon>
 )
-export const MenuIcon = (props) => (
-  <Icon {...props}>
-    <path d="M4 8h16M4 16h16" />
-  </Icon>
-)
-export const CloseIcon = (props) => (
-  <Icon {...props}>
-    <path d="m6 6 12 12M18 6 6 18" />
-  </Icon>
-)
 export const DeedIcon = (props) => (
   <Icon {...props}>
     <path d="M6 3h9l4 4v14H6zM15 3v4h4M9.5 14l2 2 3.5-4" />
