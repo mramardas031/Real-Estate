@@ -1,5 +1,5 @@
 {
-  "name": "aloft-residence",
+  "name": "legacy-residences",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,8 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/gilda-display": "^6.0.0",
+    "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "^4.3.5",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",

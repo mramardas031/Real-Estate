@@ -5,6 +5,13 @@
 
 @font-face {
   font-family: 'Poppins';
+  src: url('/fonts/poppins/Poppins-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Poppins';
   src: url('/fonts/poppins/Poppins-Regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
@@ -33,14 +40,14 @@
 
 @theme {
   --font-sans: 'Poppins', system-ui, sans-serif;
-  --font-display: 'Gilda Display', Georgia, serif;
 
-  --color-ink: #151413;
-  --color-panel: #1f1d1b;
-  --color-line: #38342f;
-  --color-stone: #d9d0c3;
-  --color-muted: #aaa195;
-  --color-lamp: #dba868;
+  /* Sampled from "colour palate.jpg": Black, Dove Grey and Casper, plus a deeper
+     black for the page behind the panels and a light Casper for small text. */
+  --color-ink: #161616;
+  --color-coal: #262626;
+  --color-dove: #676b6c;
+  --color-casper: #aabbc5;
+  --color-mist: #dfe6ea;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -50,10 +57,11 @@
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     color-scheme: dark;
+    scrollbar-color: var(--color-dove) var(--color-ink);
   }
 
   body {
-    @apply bg-ink font-sans text-stone antialiased;
+    @apply bg-ink font-sans text-mist antialiased;
   }
 
   h1,
@@ -62,79 +70,46 @@
     text-wrap: balance;
   }
 
+  ::selection {
+    background: var(--color-casper);
+    color: var(--color-ink);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-lamp);
+    outline: 2px solid var(--focus, var(--color-casper));
     outline-offset: 3px;
   }
 }
 
-/* Header links: an underline is drawn in, and a rounded box grows around it. */
-@utility nav-pill {
-  position: relative;
-  isolation: isolate;
-  border-radius: 9999px;
-  white-space: nowrap;
+/* Panels with a light background need dark focus rings and selection. */
+@utility on-light {
+  --focus: var(--color-ink);
 
-  &::before {
+  & ::selection {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+}
+
+/* The thin outline inside each segment of the navigation bar. */
+@utility nav-ring {
+  &::after {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    border: 1px solid rgb(255 255 255 / 0.55);
-    background: rgb(255 255 255 / 0.16);
-    opacity: 0;
-    transform: scale(0.82, 0.6);
-    transition:
-      opacity 0.25s ease,
-      transform 0.45s var(--ease-out-soft);
-  }
-
-  &:hover::before,
-  &:focus-visible::before,
-  &[aria-current='page']::before {
-    opacity: 1;
-    transform: none;
+    inset: 0.375rem;
+    border-radius: 1.375rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    pointer-events: none;
   }
 }
 
-@utility nav-underline {
-  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1.5px;
-  padding-bottom: 3px;
-  transition: background-size 0.45s var(--ease-out-soft);
-
-  .nav-pill:hover &,
-  .nav-pill:focus-visible &,
-  .nav-pill[aria-current='page'] & {
-    background-position: 0 100%;
-    background-size: 100% 1.5px;
-  }
-}
-
-/* Two stacked arrows: one flies out to the right while the other follows in
-   from the left and stops where the first one started. */
-@utility nav-arrow {
-  display: grid;
-  overflow: hidden;
-
-  & > * {
-    grid-area: 1 / 1;
-    transition: transform 0.55s var(--ease-out-soft);
-  }
-
-  & > :last-child {
-    transform: translateX(-130%);
-  }
-
-  .nav-pill:hover & > :first-child,
-  .nav-pill:focus-visible & > :first-child {
-    transform: translateX(130%);
-  }
-
-  .nav-pill:hover & > :last-child,
-  .nav-pill:focus-visible & > :last-child {
-    transform: none;
-  }
+/* See-through glass. Dimming what is behind keeps white text readable over the
+   bright windows and letters. */
+@utility glass {
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(22 22 22 / 0.28);
+  backdrop-filter: blur(10px) brightness(0.6) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 
 @utility menu-bar {
@@ -148,51 +123,11 @@
     rotate 0.35s var(--ease-out-soft);
 }
 
-/* The menu unfolds downwards from the round button, then its links follow. */
-.menu-panel {
-  visibility: hidden;
-  transform: translateY(-0.75rem) scale(0.9);
-  transform-origin: calc(100% - 1.5rem) 0;
-  transition:
-    transform 0.25s ease-in,
-    visibility 0.25s;
-
-  &.is-open {
-    visibility: visible;
-    transform: none;
-    transition:
-      transform 0.5s var(--ease-out-soft),
-      visibility 0s;
-  }
-
-  /* See-through glass. Dimming what is behind keeps the white links readable
-     over the bright letters. The fade belongs here, not on the panel: a fading
-     parent would switch the blur off until the fade ends. */
-  .menu-glass {
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(21 20 19 / 0.28);
-    backdrop-filter: blur(10px) brightness(0.6) saturate(1.4);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+/* The open menu needs the space the search button stands in. */
+@media (width >= 64rem) {
+  body:has(.site-nav[data-open='true']) search {
+    visibility: hidden;
     opacity: 0;
-    transition: opacity 0.2s ease-in;
-  }
-
-  &.is-open .menu-glass {
-    opacity: 1;
-    transition: opacity 0.25s ease;
-  }
-
-  .menu-item {
-    opacity: 0;
-    translate: 0 -0.75rem;
-  }
-
-  &.is-open .menu-item {
-    opacity: 1;
-    translate: 0 0;
-    transition:
-      opacity 0.35s ease calc(var(--i) * 45ms + 60ms),
-      translate 0.5s var(--ease-out-soft) calc(var(--i) * 45ms + 60ms);
   }
 }
 
@@ -202,43 +137,138 @@
   container-type: size;
 }
 
-.hero-name {
+.hero-name,
+.hero-shade {
   --unit: max(100cqw / 2688, 100cqh / 1512);
   --baseline: calc(var(--unit) * 640);
-  --header: 11.5rem; /* header plus the search bar below it */
+}
+
+/* On narrower screens the roof's peak is under the L and E, whose feet must
+   stay visible, so the name rests on the roof instead of dipping behind it. */
+@container (max-aspect-ratio: 3/2) {
+  .hero-name,
+  .hero-shade {
+    --baseline: calc(var(--unit) * 608);
+  }
+}
+
+/* Darkens the villa behind the text. The mask starts it below the name, so the
+   letters keep one even colour. */
+.hero-shade {
+  position: absolute;
+  inset: 0 0 -2px; /* covers the picture's bottom edge while GSAP scales it */
+  background: linear-gradient(to top, var(--color-ink) 3px, rgb(22 22 22 / 0.72) 45%, rgb(22 22 22 / 0.5));
+  mask-image: linear-gradient(to bottom, transparent var(--baseline), #000 calc(var(--baseline) + 6rem));
+
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(to right, rgb(22 22 22 / 0.86), rgb(22 22 22 / 0.7) 24%, transparent 52%),
+      linear-gradient(to top, rgb(22 22 22 / 0.7), transparent 34%);
+  }
+}
+
+.hero-name {
+  --header: 7rem; /* sky kept free for the header */
   position: absolute;
   inset-inline: 0;
   bottom: calc(100% - var(--baseline));
   text-align: center;
   white-space: nowrap;
   font-weight: 700;
+  letter-spacing: -0.04em;
+  text-indent: -0.04em; /* balances the space after the last letter */
   /* As tall as the sky between the header and the roof, or as wide as the screen. */
-  font-size: min(26cqw, (var(--baseline) - var(--header)) / 0.74);
+  font-size: min(21cqw, (var(--baseline) - var(--header)) / 0.74);
   line-height: 0.7; /* about the height of a capital, so the box ends at the baseline */
-  color: #fff9ef;
-  text-shadow: 0 0 0.25em rgb(21 20 19 / 0.35);
+  color: rgb(255 255 255 / 0.58); /* translucent, so the sky shows through */
   user-select: none;
-  transition:
-    transform 2.4s var(--ease-out-soft) 0.2s,
-    opacity 0.9s ease 0.2s;
+}
 
-  @starting-style {
-    opacity: 0;
-    transform: translateY(calc(var(--unit) * 500));
-  }
+/* Room for descenders and overhang while each word is masked. */
+.intro-word-mask {
+  margin: -0.1em -0.15em -0.2em;
+  padding: 0.1em 0.15em 0.2em;
+}
 
-  &.is-sunk {
-    opacity: 0;
-    transform: translateY(calc(var(--unit) * 500));
-    transition:
-      transform 0.7s ease-in,
-      opacity 0.3s ease-in 0.4s;
+/* Dusk over the evening sky, in the browns of the projects section, behind the text. */
+.evening-shade {
+  background:
+    linear-gradient(to top, rgb(22 22 22 / 0.88), rgb(22 22 22 / 0.7) 8%, transparent 26%),
+    linear-gradient(to bottom, rgb(50 34 36 / 0.84), rgb(50 34 36 / 0.7) 38%, transparent 66%);
+
+  @media (orientation: landscape) {
+    background: linear-gradient(to right, rgb(50 34 36 / 0.84), rgb(60 39 38 / 0.76) 44%, transparent 70%);
   }
 }
 
-@media (width >= 48rem) {
-  .hero-name {
-    --header: 7rem; /* the search bar is inside the header */
+/* --level is how far down the photo the building work has reached, in percent. */
+.built {
+  clip-path: inset(calc(var(--level) * 1%) 0 0);
+}
+
+.build-line {
+  top: calc(var(--level) * 1%);
+}
+
+.build-number {
+  bottom: calc((100 - var(--level)) * 1% + 1rem);
+}
+
+/* The property bands. Below 80rem they are cards of equal width. Above it they
+   share one row, and the photo and details keep the width of an open band, so
+   nothing inside stretches or rewraps while a band widens. The sizes come from
+   bandShape in src/data/projects.js, and an open band has the photo's own ratio. */
+.bands {
+  --gap: 0.625rem;
+  gap: var(--gap);
+  container-type: inline-size;
+}
+
+.band {
+  aspect-ratio: var(--card-ratio);
+}
+
+.band-photo {
+  width: 100%;
+}
+
+/* A villa is wider than a card, so its whole photo sits at the top and fades out. */
+@media (width < 80rem) {
+  .band-photo[data-type='Villa'] {
+    bottom: auto;
+    aspect-ratio: var(--photo-ratio);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+}
+
+.band-line {
+  width: calc(100% - 2rem);
+}
+
+.band-details {
+  width: calc(100% - 1.5rem);
+}
+
+@media (width >= 80rem) {
+  .bands {
+    height: var(--band-height);
+  }
+
+  .band {
+    --open: calc(var(--band-height) * var(--photo-ratio));
+    aspect-ratio: auto;
+  }
+
+  .band-photo {
+    width: var(--open);
+  }
+
+  .band-line {
+    width: calc(var(--open) - 2rem);
+  }
+
+  .band-details {
+    width: calc(var(--open) - 1.5rem);
   }
 }
 

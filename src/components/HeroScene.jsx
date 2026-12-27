@@ -1,5 +1,3 @@
-import { useScrolled } from '../hooks.js'
-
 const WIDTH = 2688
 const HEIGHT = 1512
 const SKY = 300 // extra sky above the picture, made by mirroring its top edge
@@ -26,35 +24,26 @@ function Villa(props) {
   return <image href="/images/villa.webp" width={WIDTH} height={HEIGHT} {...props} />
 }
 
-// Rises from behind the villa on load, sinks once the page scrolls down, and
-// rises again at the top.
-function Name() {
-  const sunk = useScrolled(120)
-  return (
-    <div aria-hidden="true" className={`hero-name ${sunk ? 'is-sunk' : ''}`}>
-      ALOFT
-    </div>
-  )
-}
-
 export default function HeroScene() {
   return (
-    <div className="hero-scene absolute inset-0">
+    <div className="hero-scene absolute inset-x-0 top-0 h-[42rem] md:h-full">
       <Scene role="img" aria-label="Modern two-storey villa with glowing windows and a pool under a sunset sky">
         <defs>
           <clipPath id="sky-only">
             <rect y={SEAM} width={WIDTH} height={SKY + SEAM} />
           </clipPath>
           <linearGradient id="sky-shade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#151413" stopOpacity="0.72" />
-            <stop offset="1" stopColor="#151413" stopOpacity="0" />
+            <stop offset="0" stopColor="#161616" stopOpacity="0.72" />
+            <stop offset="1" stopColor="#161616" stopOpacity="0" />
           </linearGradient>
         </defs>
         <Villa />
         <Villa clipPath="url(#sky-only)" transform={`translate(0 ${2 * SEAM}) scale(1 -1)`} />
         <rect y={-SKY} width={WIDTH} height="760" fill="url(#sky-shade)" />
       </Scene>
-      <Name />
+      <div aria-hidden="true" className="hero-name">
+        LEGACY
+      </div>
       <Scene aria-hidden="true">
         <defs>
           <clipPath id="villa-outline">
@@ -63,6 +52,7 @@ export default function HeroScene() {
         </defs>
         <Villa clipPath="url(#villa-outline)" />
       </Scene>
+      <div className="hero-shade" />
     </div>
   )
 }

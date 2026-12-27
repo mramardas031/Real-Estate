@@ -1,6 +1,6 @@
 // PLACEHOLDER CONTENT: replace every value here before launch.
 export const company = {
-  name: 'Aloft Residence',
+  name: 'Legacy Residences',
   phone: '+91 00000 00000',
   email: 'hello@example.com',
   address: 'Office address, City, State 000000',

@@ -1,15 +1,15 @@
-// The mark is an "A" whose crossbar is a slab lifted clear of both legs.
+// The mark is an "L": a wall under a sloping roof, and a slab beside it. It is as
+// tall as the two lines of the name, and both lines are the same width.
 export default function Logo() {
   return (
-    <span className="flex items-center gap-2.5 text-white">
-      <svg viewBox="0 0 40 40" className="size-9 shrink-0 fill-lamp lg:size-10" aria-hidden="true">
-        <path d="M3 34 17 5h6L9 34z" />
-        <path d="M20.5 14.5 24 7.2 37 34h-6.4z" />
-        <path d="M15.5 25h9.2l2.4 5H13.1z" />
+    <span className="flex items-center gap-2 text-xl leading-none whitespace-nowrap text-white lg:text-[1.375rem] lg:leading-none">
+      <svg viewBox="8 5 27 29" className="h-[1.4em] shrink-0 fill-casper" aria-hidden="true">
+        <path d="M8 11.5 15.5 5v29H8z" />
+        <path d="M18.5 27H35l-3.5 7h-13z" />
       </svg>
-      <span className="font-display leading-none whitespace-nowrap">
-        <span className="block text-xl tracking-[0.2em] lg:text-2xl">ALOFT</span>
-        <span className="mt-1 block text-[0.625rem] tracking-[0.3em] lg:text-[0.6875rem]">RESIDENCE</span>
+      <span>
+        <span className="block leading-[0.8] font-bold tracking-[-0.03em]">LEGACY</span>
+        <span className="mt-[0.4em] block text-[0.58em] leading-[0.8] font-medium tracking-[0.089em]">RESIDENCES</span>
       </span>
     </span>
   )

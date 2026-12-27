@@ -1,6 +1,6 @@
 # Real-Estate
 
-Website for Aloft Residence, built with React, Vite and Tailwind CSS.
+Website for Legacy Residences, built with React, Vite and Tailwind CSS.
 
 ```
 npm install

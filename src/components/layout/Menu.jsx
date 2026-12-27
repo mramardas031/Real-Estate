@@ -1,89 +1,92 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { NavLink } from 'react-router'
 import { navLinks } from '../../data/company.js'
 import { ArrowIcon } from '../icons.jsx'
+import MeltShapes from '../MeltShapes.jsx'
+import { useArrowSlide } from '../useButtonMotion.js'
+import { popHandlers, usePopOut } from '../usePopOut.js'
 
-const isMouse = (event) => event.pointerType === 'mouse'
+const linkClass =
+  'flex h-11 items-center gap-2.5 rounded-full text-base font-medium whitespace-nowrap text-white/85 transition-colors hover:bg-casper hover:text-ink focus-visible:bg-casper focus-visible:text-ink aria-[current=page]:text-casper hover:aria-[current=page]:text-ink focus-visible:aria-[current=page]:text-ink lg:text-[0.9375rem]'
 
-// Opens on hover with a mouse, and on tap or Enter without one.
-export default function Menu() {
-  const [open, setOpen] = useState(false)
+// Pops up like the other links, and its arrow slides across like the large buttons'.
+function ContactLink({ onClick }) {
   const root = useRef(null)
-  const button = useRef(null)
+  const slide = useArrowSlide(root)
+  const both = (name) => (event) => {
+    popHandlers[name](event)
+    slide[name](event)
+  }
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return
-      if (root.current.contains(document.activeElement)) button.current.focus()
-      setOpen(false)
-    }
-    const onPointerDown = (event) => {
-      if (!root.current.contains(event.target)) setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', onPointerDown)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onPointerDown)
-    }
-  }, [open])
+  return (
+    <div ref={root}>
+      <NavLink
+        to="/contact"
+        onClick={onClick}
+        className={`${linkClass} relative pr-4 pl-1.5 font-semibold`}
+        {...popHandlers}
+        onPointerEnter={both('onPointerEnter')}
+        onPointerLeave={both('onPointerLeave')}
+        onFocus={both('onFocus')}
+        onBlur={both('onBlur')}
+      >
+        <span data-slide="icon" className="relative z-10 grid size-8 place-items-center rounded-full bg-white text-ink">
+          <ArrowIcon className="size-4" />
+        </span>
+        <span data-slide="label">Contact Us</span>
+      </NavLink>
+    </div>
+  )
+}
 
-  const linkClass = 'nav-pill menu-item flex items-center justify-between px-5 py-3 text-lg font-medium text-white'
+export default function Menu() {
+  const { open, setOpen, layer, rootProps, buttonProps } = usePopOut()
   const close = () => setOpen(false)
 
   return (
-    <div
-      ref={root}
-      className="pointer-events-auto relative"
-      onPointerEnter={(event) => isMouse(event) && setOpen(true)}
-      onPointerLeave={(event) => isMouse(event) && setOpen(false)}
-      onBlur={(event) => {
-        if (event.relatedTarget && !root.current.contains(event.relatedTarget)) setOpen(false)
-      }}
-    >
+    <div {...rootProps} data-open={open} className="site-nav pointer-events-auto relative size-14">
+      <MeltShapes id="nav-melt" layer={layer} className="-right-5 w-[56rem]" homeClassName="right-5" />
+
       <button
-        ref={button}
-        type="button"
+        {...buttonProps}
+        data-segment
         aria-label="Menu"
-        aria-expanded={open}
         aria-controls="site-menu"
-        onClick={(event) => setOpen(isMouse(event.nativeEvent) || !open)}
-        className={`relative grid size-12 cursor-pointer place-items-center rounded-full border transition-colors duration-300 ${
-          open ? 'border-white bg-white text-ink' : 'border-white/50 bg-white/10 text-white'
-        }`}
+        className="nav-ring relative grid size-14 cursor-pointer place-items-center rounded-full text-white"
       >
-        <span className={`menu-bar ${open ? 'rotate-45' : '-translate-y-1'}`} />
-        <span className={`menu-bar ${open ? '-rotate-45' : 'translate-y-1'}`} />
+        <span data-icon className="grid place-items-center">
+          <span className={`menu-bar ${open ? 'rotate-45' : '-translate-y-1'}`} />
+          <span className={`menu-bar ${open ? '-rotate-45' : 'translate-y-1'}`} />
+        </span>
       </button>
 
-      {/* The top padding keeps the pointer inside while it travels to the panel. */}
-      <div
+      {/* The padding keeps the pointer inside while it crosses the first joint. */}
+      <nav
         id="site-menu"
+        data-panel
+        aria-label="Main"
         inert={!open}
-        className={`menu-panel absolute top-full right-0 w-72 pt-3 ${open ? 'is-open' : ''}`}
+        className="invisible absolute top-full right-0 flex w-72 flex-col gap-3 pt-3 lg:top-0 lg:right-full lg:w-max lg:flex-row lg:pt-0 lg:pr-3"
       >
-        <nav aria-label="Main" className="menu-glass rounded-3xl p-3">
-          <ul>
-            {navLinks.map(({ to, label }, i) => (
-              <li key={to}>
-                <NavLink to={to} onClick={close} className={linkClass} style={{ '--i': i }}>
-                  <span className="nav-underline">{label}</span>
+        <div data-segment className="relative p-3 lg:h-14 lg:p-1.5">
+          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+          <ul className="relative lg:flex lg:divide-x lg:divide-white/20">
+            {navLinks.map(({ to, label }) => (
+              <li key={to} data-item className="lg:flex lg:h-5 lg:items-center lg:px-0.5 lg:my-3 lg:first:pl-0 lg:last:pr-0">
+                <NavLink to={to} onClick={close} className={`${linkClass} px-4`} {...popHandlers}>
+                  {label}
                 </NavLink>
               </li>
             ))}
-            <li className="mt-2 border-t border-white/25 pt-2">
-              <NavLink to="/contact" onClick={close} className={linkClass} style={{ '--i': navLinks.length }}>
-                <span className="nav-underline">Contact Us</span>
-                <span className="nav-arrow">
-                  <ArrowIcon />
-                  <ArrowIcon />
-                </span>
-              </NavLink>
-            </li>
           </ul>
-        </nav>
-      </div>
+        </div>
+        <div data-segment className="relative p-3 lg:h-14 lg:p-1.5">
+          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+          <div data-item className="relative">
+            <ContactLink onClick={close} />
+          </div>
+        </div>
+      </nav>
     </div>
   )
 }

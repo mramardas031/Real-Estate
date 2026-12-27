@@ -2,17 +2,44 @@ import { useNavigate } from 'react-router'
 import { filterOptions } from '../data/projects.js'
 import { useScrolled } from '../hooks.js'
 import { SearchIcon } from './icons.jsx'
+import MeltShapes from './MeltShapes.jsx'
+import { popHandlers, usePopOut } from './usePopOut.js'
 
-const fields = [
-  { name: 'location', label: 'Location', any: 'Any' },
-  { name: 'type', label: 'Type', any: 'Any' },
-  { name: 'status', label: 'Status', any: 'Any' },
-]
+function Field({ name, label }) {
+  return (
+    <div data-item className="lg:min-w-0 lg:flex-1">
+      <label
+        {...popHandlers}
+        className="block cursor-pointer rounded-full px-4 py-1 text-white transition-colors focus-within:bg-casper focus-within:text-ink hover:bg-casper hover:text-ink lg:h-11 lg:py-0.5"
+      >
+        <span className="block text-xs leading-4 opacity-80">{label}</span>
+        <select
+          name={name}
+          className="block h-6 w-full cursor-pointer appearance-none truncate bg-transparent text-base leading-6 font-semibold outline-none [&>option]:bg-coal [&>option]:text-white"
+        >
+          <option value="">Any</option>
+          {filterOptions[name].map((option) => (
+            <option key={option} value={option.toLowerCase()}>
+              {option}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
 
-// Floats in the middle of the header (below it on phones) and leaves as soon as the page scrolls down.
+const segmentClass = 'relative p-3 lg:flex lg:h-14 lg:w-[min(21rem,calc(50vw-16.5rem))] lg:items-center lg:gap-1 lg:p-1.5'
+
+// A round search button in the middle of the header (beside the menu button on
+// phones). The filters pop out on both sides of it, or below it on narrow
+// screens. It leaves as soon as the page scrolls down.
 export default function SearchBar() {
   const navigate = useNavigate()
   const hidden = useScrolled()
+  const { open, setOpen, layer, rootProps, buttonProps } = usePopOut()
+
+  if (hidden && open) setOpen(false)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -23,41 +50,69 @@ export default function SearchBar() {
   return (
     <search
       inert={hidden}
-      className={`fixed inset-x-4 top-24 z-30 mx-auto transition-[opacity,translate,visibility] duration-300 md:top-11 md:max-w-[calc(100%-22rem)] lg:top-13 lg:max-w-[min(42rem,calc(100%-27rem))] ${
-        hidden ? 'invisible -translate-y-4 opacity-0 md:-translate-y-full' : 'md:-translate-y-1/2'
+      className={`fixed top-4 right-22 z-30 transition-[opacity,translate,visibility] duration-300 md:right-1/2 md:translate-x-1/2 lg:top-6 ${
+        hidden ? 'invisible -translate-y-4 opacity-0' : ''
       }`}
     >
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center rounded-full border border-white/30 bg-ink/60 p-1.5 text-white md:p-1 backdrop-blur-lg"
-      >
-        {fields.map(({ name, label, any }) => (
-          <label
-            key={name}
-            className="min-w-0 flex-1 cursor-pointer rounded-full px-3 py-1 transition-colors focus-within:bg-white/15 hover:bg-white/10 sm:px-5"
+      <div data-hero="search">
+        <div {...rootProps} data-open={open} className="relative size-14">
+          <MeltShapes
+            id="search-melt"
+            layer={layer}
+            className="-right-21 w-[24rem] md:right-1/2 md:w-[28rem] md:translate-x-1/2 lg:w-[58rem]"
+            homeClassName="right-21 md:right-[calc(50%-1.75rem)]"
+          />
+
+          <button
+            {...buttonProps}
+            data-segment
+            aria-label="Search projects"
+            aria-controls="site-search"
+            className={`nav-ring relative grid size-14 cursor-pointer place-items-center rounded-full transition-colors duration-300 ${
+              open ? 'text-casper' : 'text-white'
+            }`}
           >
-            <span className="block text-xs text-stone">{label}</span>
-            <select
-              name={name}
-              className="w-full cursor-pointer appearance-none truncate bg-transparent text-sm font-semibold outline-none sm:text-base [&>option]:bg-panel"
-            >
-              <option value="">{any}</option>
-              {filterOptions[name].map((option) => (
-                <option key={option} value={option.toLowerCase()}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-        <button
-          type="submit"
-          className="flex h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-lamp font-semibold text-ink transition-colors hover:bg-white lg:px-6"
-        >
-          <SearchIcon />
-          <span className="sr-only lg:not-sr-only">Search</span>
-        </button>
-      </form>
+            <span data-icon>
+              <SearchIcon />
+            </span>
+          </button>
+
+          {/* On wide screens the form has no box of its own: its two halves
+              stand left and right of the button. The padding keeps the pointer
+              inside while it crosses a joint. */}
+          <form
+            id="site-search"
+            data-panel
+            inert={!open}
+            onSubmit={handleSubmit}
+            className="invisible absolute top-full -right-16 flex w-72 flex-col gap-3 pt-3 md:right-1/2 md:translate-x-1/2 lg:contents"
+          >
+            <div className="lg:absolute lg:top-0 lg:right-full lg:pr-3">
+              <div data-segment className={segmentClass}>
+                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+                <Field name="location" label="Location" />
+                <span className="hidden h-5 w-px bg-white/20 lg:block" data-ring />
+                <Field name="type" label="Type" />
+              </div>
+            </div>
+            <div className="lg:absolute lg:top-0 lg:left-full lg:pl-3">
+              <div data-segment className={segmentClass}>
+                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+                <Field name="status" label="Status" />
+                <div data-item className="mt-2 lg:mt-0 lg:flex-1">
+                  <button
+                    {...popHandlers}
+                    type="submit"
+                    className="h-11 w-full cursor-pointer rounded-full bg-casper font-semibold text-ink transition-colors hover:bg-white focus-visible:bg-white"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
     </search>
   )
 }
