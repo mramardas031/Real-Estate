@@ -8,7 +8,8 @@ const variants = {
   dark: { pill: 'bg-ink text-white', fill: 'bg-white', icon: 'bg-casper text-ink' },
 }
 
-export default function ArrowLink({ to, children, variant = 'solid', className = '', ...props }) {
+// With `glass` the button turns into see-through blue on hover and draws in a little.
+export default function ArrowLink({ to, children, variant = 'solid', glass = false, className = '', ...props }) {
   const { pill, fill, icon } = variants[variant]
   const motionProps = useButtonMotion()
 
@@ -21,11 +22,12 @@ export default function ArrowLink({ to, children, variant = 'solid', className =
     >
       <span
         data-pill
-        className={`relative isolate inline-flex items-center gap-4 overflow-hidden rounded-full py-1.5 pr-6 pl-1.5 ${pill}`}
+        data-glass={glass || undefined}
+        className={`relative isolate inline-flex items-center gap-4 overflow-hidden rounded-full py-1.5 pr-6 pl-1.5 ${glass ? 'backdrop-blur-md' : ''} ${pill}`}
       >
         <span
           data-fill
-          className={`absolute left-1.5 -z-10 size-10 rounded-full ${fill}`}
+          className={`absolute left-1.5 -z-10 size-10 rounded-full ${glass ? 'bg-casper/35' : fill}`}
           style={{ transform: 'scale(0)' }}
         />
         {/* The circle is above the label, so it wipes across the words as it slides. */}

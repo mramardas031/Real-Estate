@@ -3,19 +3,19 @@ import { filterOptions } from '../data/projects.js'
 import { useScrolled } from '../hooks.js'
 import { SearchIcon } from './icons.jsx'
 import MeltShapes from './MeltShapes.jsx'
-import { popHandlers, usePopOut } from './usePopOut.js'
+import { popGlass, popHandlers, usePopOut } from './usePopOut.js'
 
 function Field({ name, label }) {
   return (
     <div data-item className="lg:min-w-0 lg:flex-1">
       <label
         {...popHandlers}
-        className="block cursor-pointer rounded-full px-4 py-1 text-white transition-colors focus-within:bg-casper focus-within:text-ink hover:bg-casper hover:text-ink lg:h-11 lg:py-0.5"
+        className={`${popGlass} block cursor-pointer rounded-full px-[0.8125rem] py-0.5 text-white transition-colors focus-within:bg-casper/35 lg:h-11 lg:py-0`}
       >
         <span className="block text-xs leading-4 opacity-80">{label}</span>
         <select
           name={name}
-          className="block h-6 w-full cursor-pointer appearance-none truncate bg-transparent text-base leading-6 font-semibold outline-none [&>option]:bg-coal [&>option]:text-white"
+          className="block h-5.5 w-full cursor-pointer appearance-none truncate bg-transparent text-base leading-5.5 font-semibold outline-none [&>option]:bg-coal [&>option]:text-white"
         >
           <option value="">Any</option>
           {filterOptions[name].map((option) => (
@@ -50,7 +50,7 @@ export default function SearchBar() {
   return (
     <search
       inert={hidden}
-      className={`fixed top-4 right-22 z-30 transition-[opacity,translate,visibility] duration-300 md:right-1/2 md:translate-x-1/2 lg:top-6 ${
+      className={`fixed top-5 right-22 z-30 transition-[opacity,translate,visibility] duration-300 md:right-1/2 md:translate-x-1/2 lg:top-7 ${
         hidden ? 'invisible -translate-y-4 opacity-0' : ''
       }`}
     >
@@ -89,21 +89,21 @@ export default function SearchBar() {
           >
             <div className="lg:absolute lg:top-0 lg:right-full lg:pr-3">
               <div data-segment className={segmentClass}>
-                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0 backdrop-blur-md" />
                 <Field name="location" label="Location" />
-                <span className="hidden h-5 w-px bg-white/20 lg:block" data-ring />
+                <span className="relative hidden h-5 w-px bg-white/20 lg:block" data-ring />
                 <Field name="type" label="Type" />
               </div>
             </div>
             <div className="lg:absolute lg:top-0 lg:left-full lg:pl-3">
               <div data-segment className={segmentClass}>
-                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+                <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0 backdrop-blur-md" />
                 <Field name="status" label="Status" />
                 <div data-item className="mt-2 lg:mt-0 lg:flex-1">
                   <button
                     {...popHandlers}
                     type="submit"
-                    className="h-11 w-full cursor-pointer rounded-full bg-casper font-semibold text-ink transition-colors hover:bg-white focus-visible:bg-white"
+                    className={`${popGlass} h-11 w-full cursor-pointer rounded-full bg-casper font-semibold text-ink transition-colors`}
                   >
                     Search
                   </button>

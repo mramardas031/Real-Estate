@@ -13,6 +13,10 @@ function riseDistance() {
   return Math.max(width / 2688, height / 1512) * RISE
 }
 
+// The sky strip is the villa's width plus one sky picture (see .hero-sky). Moving
+// it by one picture brings it back to where it started.
+const SKY_LOOP = (-100 * 2088) / (2688 + 2088)
+
 // Counts the number inside a label such as "1,200+" or "3M sq ft" up from zero.
 function countUp(element) {
   const text = element.dataset.value
@@ -50,6 +54,16 @@ export function useHeroMotion(root) {
           .from('[data-hero=actions] > *', { y: 24, opacity: 0, stagger: 0.1 }, 1.1)
           .from('[data-hero=stat]', { y: 36, opacity: 0, stagger: 0.09 }, 1.1)
           .add(numbers.map(countUp).filter(Boolean), 1.2)
+
+        // The clouds never stop drifting, whatever the scroll position. They only
+        // rest while the hero is out of sight.
+        const drift = gsap.to('.hero-sky', { xPercent: SKY_LOOP, duration: 55.5, ease: 'none', repeat: -1 })
+        ScrollTrigger.create({
+          trigger: root.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: ({ isActive }) => drift.paused(!isActive),
+        })
 
         // The headline comes up line by line, then returns to plain text so it
         // can wrap freely again.

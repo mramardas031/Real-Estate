@@ -13,7 +13,7 @@ export default function Hero() {
     <div ref={root}>
       <SearchBar />
       <section className="p-2 lg:p-3">
-        <div className="relative isolate flex flex-col justify-end overflow-hidden rounded-3xl border border-casper/40 md:h-[calc(100svh-1rem)] md:min-h-[42rem] lg:h-[calc(100svh-1.5rem)]">
+        <div className="relative isolate flex flex-col justify-end overflow-hidden rounded-3xl bg-ink md:h-[calc(100svh-1rem)] md:min-h-[42rem] lg:h-[calc(100svh-1.5rem)]">
           <HeroScene />
           <div
             data-hero="content"
@@ -30,8 +30,10 @@ export default function Hero() {
                 Modern villas and apartments, from first plan to handover.
               </p>
               <div data-hero="actions" className="mt-7 flex flex-wrap gap-3">
-                <ArrowLink to="/projects">View Projects</ArrowLink>
-                <ArrowLink to="/contact" variant="outline">
+                <ArrowLink to="/projects" glass>
+                  View Projects
+                </ArrowLink>
+                <ArrowLink to="/contact" variant="outline" glass>
                   Book a Site Visit
                 </ArrowLink>
               </div>

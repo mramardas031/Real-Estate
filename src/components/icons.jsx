@@ -20,11 +20,6 @@ export const ArrowIcon = (props) => (
     <path d="M4 12h16M14 6l6 6-6 6" />
   </Icon>
 )
-export const PlusIcon = (props) => (
-  <Icon {...props}>
-    <path d="M12 5v14M5 12h14" />
-  </Icon>
-)
 export const SearchIcon = (props) => (
   <Icon {...props}>
     <circle cx="11" cy="11" r="6.5" />

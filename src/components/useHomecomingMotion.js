@@ -13,11 +13,16 @@ const LENGTH = 12
 const PROMISE_LEAVES = [1, 1.5]
 const HOMES_ARRIVE = [2, 3]
 const LINES = [4.3, 4.5] // each home's words, as the two photos meet
+const SEAM = [4.8, 7.15, 0.25] // the gap turns white, turns back, and how long each takes
 const HOMES_LEAVE = [7.4, 2.8]
 const GUIDE = 9.5
 
 const AWAY = 104 // percent of its own height that puts a photo just off the screen
 const DRAG = 0.55 // how much of that way the picture inside lags behind its frame
+
+// Seconds for the clouds to pass by one whole picture: twice the speed of the hero's sky,
+// which is drawn smaller, and so moves slower, on phones.
+const SKY_LOOP = { wide: 79, narrow: 98 }
 
 const words = { type: 'words', mask: 'words', wordsClass: 'intro-word', autoSplit: true }
 
@@ -29,7 +34,35 @@ const words = { type: 'words', mask: 'words', wordsClass: 'intro-word', autoSpli
 export function useHomecomingMotion(root) {
   useGSAP(
     () => {
-      gsap.matchMedia().add({ pinned: PINNED, wide: '(width >= 64rem)' }, ({ conditions }) => {
+      const media = gsap.matchMedia()
+
+      // The clouds never stop, whatever the scroll position. They only rest while the
+      // section is out of sight.
+      media.add({ moves: '(prefers-reduced-motion: no-preference)', wide: '(width >= 48rem)' }, ({ conditions }) => {
+        if (!conditions.moves) return
+        const [clouds] = gsap.utils.toArray('[data-clouds]')
+        const drift = gsap.to(clouds, {
+          x: () => clouds.parentElement.offsetWidth - clouds.offsetWidth, // one picture to the left
+          duration: conditions.wide ? SKY_LOOP.wide : SKY_LOOP.narrow,
+          ease: 'none',
+          repeat: -1,
+          paused: true,
+        })
+        ScrollTrigger.create({
+          trigger: root.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: ({ isActive }) => drift.paused(!isActive),
+          onRefresh: ({ isActive }) => {
+            // The picture's width follows the height of the screen. Keep the place in the loop.
+            const time = drift.totalTime()
+            drift.invalidate().totalTime(0).totalTime(time)
+            drift.paused(!isActive)
+          },
+        })
+      })
+
+      media.add({ pinned: PINNED, wide: '(width >= 64rem)' }, ({ conditions }) => {
         if (!conditions.pinned) return
 
         // Plays when the scene reaches `moment`, and hides again on the way back.
@@ -140,6 +173,12 @@ export function useHomecomingMotion(root) {
               .to('[data-guide-after]', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out' }, 0.3)
           },
         })
+
+        // White between the homes only while both are fully in place, never while they move.
+        const [whiten, clear, turning] = SEAM
+        scene
+          .fromTo('[data-seam]', { opacity: 0 }, { opacity: 1, duration: turning, ease: 'sine.inOut' }, whiten)
+          .to('[data-seam]', { opacity: 0, duration: turning, ease: 'sine.inOut' }, clear)
 
         scene.set({}, {}, LENGTH) // the guide holds still until the end
       })

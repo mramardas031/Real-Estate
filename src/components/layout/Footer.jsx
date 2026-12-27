@@ -7,7 +7,7 @@ const linkClass = 'inline-block py-1.5 decoration-casper underline-offset-4 hove
 
 export default function Footer() {
   return (
-    <footer className="px-7 pt-16 pb-10 text-white sm:px-10 lg:px-15 lg:pt-24">
+    <footer className="m-2 rounded-3xl bg-ink px-5 pt-16 pb-10 text-white sm:px-8 lg:m-3 lg:px-12 lg:pt-24">
       <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr]">
         <div>
           <Logo />

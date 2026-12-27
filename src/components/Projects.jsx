@@ -5,12 +5,11 @@ import { SplitText } from 'gsap/SplitText'
 import { useRef } from 'react'
 import ArrowLink from './ArrowLink.jsx'
 import { Heading, Panel } from './Panel.jsx'
-import ProjectBands from './ProjectBands.jsx'
+import PropertyCarousel from './PropertyCarousel.jsx'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 
-// The heading comes up word by word, followed by the sentence and the button. The
-// sky and villa behind settle into place, then drift slower than the page.
+// The heading comes up word by word, followed by the sentence.
 function useIntroMotion(root) {
   useGSAP(
     () => {
@@ -41,16 +40,6 @@ function useIntroMotion(root) {
           ease: 'power3.out',
           scrollTrigger,
         })
-        gsap.from('[data-backdrop]', { scale: 1.08, duration: 2.6, ease: 'power2.out', scrollTrigger })
-        gsap.fromTo(
-          '[data-backdrop]',
-          { yPercent: -3 },
-          {
-            yPercent: 3,
-            ease: 'none',
-            scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
-          },
-        )
       })
     },
     { scope: root },
@@ -63,33 +52,21 @@ export default function Projects() {
 
   return (
     <div ref={root}>
-      <Panel tone="coal" className="relative isolate overflow-clip lg:pb-12 xl:min-h-[calc(100svh-1.5rem)]">
-        {/* A little taller than the panel, so its edges stay hidden while it drifts. */}
-        <picture data-backdrop className="absolute inset-x-0 -top-[5%] -z-10 h-[110%]">
-          <source media="(width < 40rem)" srcSet="/images/properties/dusk-villa-phone.webp" />
-          <source media="(width < 80rem)" srcSet="/images/properties/dusk-villa-tablet.webp" />
-          <img
-            src="/images/properties/dusk-villa.webp"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover object-top"
-          />
-        </picture>
-        <div className="mb-10">
-          <Heading data-intro="title" className="md:whitespace-nowrap">
+      {/* White like the page around it, so the hero's picture stands in the same sheet as this. */}
+      <Panel tone="white" className="pt-16 pb-12 lg:pt-20 lg:pb-16">
+        <div className="mb-10 text-center">
+          <Heading data-intro="title" className="text-balance">
             “Come home to the last light of the day.”
           </Heading>
-          <div className="mt-4 flex flex-col gap-7 md:flex-row md:items-center md:justify-between md:gap-10">
-            <p data-intro="after" className="text-lg text-mist">
-              Villas and towers made for long evenings, from ₹7 Cr.
-            </p>
-            <div data-intro="after" className="shrink-0">
-              <ArrowLink to="/projects">All Projects</ArrowLink>
-            </div>
-          </div>
+          <p data-intro="after" className="mt-4 text-lg text-balance text-dove">
+            Villas and towers made for long evenings, from ₹7 Cr.
+          </p>
         </div>
-        <ProjectBands />
+        <PropertyCarousel>
+          <ArrowLink to="/projects" variant="dark">
+            All Projects
+          </ArrowLink>
+        </PropertyCarousel>
       </Panel>
     </div>
   )

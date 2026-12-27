@@ -7,6 +7,8 @@ gsap.registerPlugin(useGSAP)
 
 const NECK = 28 // thickness of the joint between two segments
 const OVERLAP = 16 // how far a joint reaches into each segment
+const PADDING = 0.5 // extra space around every open box, in pixels
+const SEE_THROUGH = 0.7 // how solid the open bar is; white text needs at least this over white panels
 
 const isMouse = (event) => event.pointerType === 'mouse'
 
@@ -36,7 +38,13 @@ function openShapes(root, layer) {
           height: b.top - a.top - a.height + 2 * OVERLAP,
         }
   })
-  return { button, targets: [...segments, ...necks] }
+  const padded = segments.map(({ left, top, width, height }) => ({
+    left: left - PADDING,
+    top: top - PADDING,
+    width: width + 2 * PADDING,
+    height: height + 2 * PADDING,
+  }))
+  return { button, targets: [...padded, ...necks] }
 }
 
 function scaleTo(scale, duration, ease) {
@@ -45,11 +53,15 @@ function scaleTo(scale, duration, ease) {
   }
 }
 
-const pop = scaleTo(1.08, 0.45, 'back.out(3)')
+const pop = scaleTo(1.03, 0.45, 'back.out(3)')
 const settle = scaleTo(1, 0.35, 'power3.out')
 
 // Makes one item inside an open bar pop up under the pointer or keyboard focus,
-// and sink while it is pressed.
+// and sink while it is pressed. popGlass is its see-through blue: the clear border
+// keeps the blue smaller than the area that reacts to the pointer.
+export const popGlass =
+  'border-3 border-transparent bg-clip-padding hover:bg-casper/35 hover:text-white focus-visible:bg-casper/35 focus-visible:text-white'
+
 export const popHandlers = {
   onPointerEnter: pop,
   onFocus: pop,
@@ -85,7 +97,8 @@ export function usePopOut() {
         shapes.forEach((shape, i) => {
           gsap.to(shape, { ...targets[i], duration: time(0.75), ease: 'back.out(1.25)', overwrite: true })
         })
-        gsap.fromTo('[data-home]', { scale: calm ? 1 : 0.82 }, { scale: 1, duration: time(0.9), ease: 'elastic.out(1, 0.45)', overwrite: true })
+        gsap.fromTo('[data-home]', { scale: calm ? 1 : 0.82 }, { scale: 1 + (2 * PADDING) / home.width, duration: time(0.9), ease: 'elastic.out(1, 0.45)', overwrite: true })
+        gsap.to(layer.current, { opacity: SEE_THROUGH, duration: time(0.6), ease: 'power2.out', overwrite: true })
         gsap.fromTo('[data-icon]', { rotation: calm ? 0 : -50 }, { rotation: 0, duration: time(1), ease: 'elastic.out(1, 0.5)' })
         gsap.to('[data-ring]', { opacity: 1, duration: time(0.4), delay: time(0.3), overwrite: true })
         gsap.fromTo(
@@ -95,6 +108,8 @@ export function usePopOut() {
         )
       } else {
         gsap.to('[data-item], [data-ring]', { opacity: 0, duration: time(0.14), overwrite: true })
+        gsap.to('[data-home]', { scale: 1, duration: time(0.42), ease: 'power3.out', overwrite: true })
+        gsap.to(layer.current, { opacity: 1, duration: time(0.42), ease: 'power2.inOut', overwrite: true })
         gsap.to(shapes, {
           ...home,
           duration: time(0.42),

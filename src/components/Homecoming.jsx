@@ -67,16 +67,11 @@ export default function Homecoming() {
   return (
     <section ref={root} aria-labelledby="promise" className="pinned:h-[420svh]">
       <div className="relative isolate overflow-clip rounded-3xl bg-ink text-center text-white pinned:sticky pinned:top-2 pinned:h-[calc(100svh-1rem)] lg:pinned:top-3 lg:pinned:h-[calc(100svh-1.5rem)]">
-        {/* The sky over the villa at the top of the page. A little taller than the panel, so
-            its edges stay hidden while it drifts. */}
-        <img
-          data-sky
-          src="/images/evening/sunset-sky.webp"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-x-0 -top-[8%] -z-20 h-[116%] w-full object-cover will-change-transform"
-        />
+        {/* The hero's clouds, drifting the same way. A little taller than the panel, so the
+            edges stay hidden while it also moves with the scroll. */}
+        <div data-sky aria-hidden="true" className="homecoming-sky absolute inset-x-0 -top-[8%] -z-20 h-[116%]">
+          <div data-clouds className="homecoming-clouds" />
+        </div>
         <div className="homecoming-dusk absolute inset-0 -z-10" />
 
         <div data-promise className="homecoming-screen">
@@ -89,6 +84,7 @@ export default function Homecoming() {
         </div>
 
         <div className="homecoming-homes grid gap-2 text-left lg:gap-3">
+          <div data-seam aria-hidden="true" className="homecoming-seam" />
           {homes.map((home) => (
             <Home key={home.slug} {...home} />
           ))}

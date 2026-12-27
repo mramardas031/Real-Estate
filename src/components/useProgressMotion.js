@@ -2,32 +2,28 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRef } from 'react'
-import { levelOf, updates } from '../data/updates.js'
+import { updates } from '../data/updates.js'
 import { prefersCalm } from './useButtonMotion.js'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const DISSOLVE = 0.9
-const GLIDE = { duration: 1.1, ease: 'power2.inOut' } // the line, its number and the bar in the list
 const ZOOM = 0.035 // how much larger a photo is while it is out of sight
+const SETTLE = 0.07 // so a pointer passing over a card does not call up its photo
+const GLIDE = { duration: 1.1, ease: 'power2.inOut' } // the line and its number
 
-// Once the section is on screen, colour climbs the first photo with its line and number.
-// After that a photo's colour never moves: choosing another home dissolves one photo into
-// the next, while the line glides to its new height and the number counts along with it.
-export function useProgressMotion(root, { index, boxed }) {
+export function useProgressMotion(root, index) {
   const weights = useRef(updates.map((_, i) => (i === index ? 1 : 0)))
   const shown = useRef(index)
-  const climb = useRef(null)
-  const marker = useRef({ progress: updates[index].progress, level: levelOf(updates[index]) })
-  const wasBoxed = useRef(false)
+  const built = useRef({ progress: updates[index].progress })
 
-  const find = (name) => root.current.querySelector(`[data-${name}]`)
+  const all = (name) => gsap.utils.toArray(`[data-${name}]`, root.current)
 
   // Each photo's share of the picture, turned into opacities for a stack. The stack is
   // always solid, so a dissolve never dims, and it can change course at any moment.
   const blend = (zoom) => {
     let below = 0
-    gsap.utils.toArray('[data-photo]', root.current).forEach((photo, i) => {
+    all('photo').forEach((photo, i) => {
       const weight = weights.current[i]
       below += weight
       photo.style.opacity = weight > 0.001 ? weight / below : 0
@@ -35,10 +31,33 @@ export function useProgressMotion(root, { index, boxed }) {
     })
   }
 
-  const mark = () => {
-    find('marker').style.setProperty('--level', marker.current.level)
-    find('number').textContent = `${Math.round(marker.current.progress)}%`
+  // The line below the photo runs on from wherever it is.
+  const draw = () => {
+    const { progress } = built.current
+    all('bar')[0].style.transform = `scaleX(${progress / 100})`
+    all('built')[0].textContent = `${Math.round(progress)}%`
   }
+  const glide = (progress) =>
+    gsap.to(built.current, {
+      progress,
+      ...(prefersCalm() ? { duration: 0 } : { ...GLIDE, delay: SETTLE }),
+      overwrite: true,
+      onUpdate: draw,
+    })
+
+  // The chosen card's ring empties and closes again. Any other ring returns to its figure.
+  const load = (chosen) =>
+    all('ring').forEach((ring, i) => {
+      const strokeDashoffset = 100 - updates[i].progress
+      if (i === chosen) {
+        gsap
+          .timeline({ defaults: { overwrite: 'auto' } })
+          .to(ring, { strokeDashoffset: 100, duration: 0.3, ease: 'sine.in' })
+          .to(ring, { strokeDashoffset, duration: 0.9, ease: 'power2.out' })
+      } else {
+        gsap.to(ring, { strokeDashoffset, duration: 0.4, ease: 'sine.out', overwrite: true })
+      }
+    })
 
   useGSAP(
     () => {
@@ -55,108 +74,108 @@ export function useProgressMotion(root, { index, boxed }) {
       })
       if (prefersCalm()) return
 
-      gsap.fromTo(
-        '[data-backdrop]',
-        { yPercent: -4 },
-        {
-          yPercent: 4,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
-        },
-      )
-
-      const [first] = updates
-      const photo = find('photo')
-      const built = { progress: 0 }
-      const draw = () => {
-        marker.current.progress = built.progress
-        marker.current.level = levelOf({ ...first, progress: built.progress })
-        photo.style.setProperty('--level', marker.current.level)
-        mark()
-      }
+      // The section arrives once: the photo settles, the cards follow, the line fills.
+      built.current.progress = 0
       draw()
-      climb.current = gsap.to(built, {
-        progress: first.progress,
-        duration: 2.2,
-        ease: 'power3.inOut',
-        onUpdate: draw,
-        scrollTrigger: { trigger: '[data-frame]', start: 'top 65%', once: true },
-      })
+      gsap
+        .timeline({
+          defaults: { duration: 1.1, ease: 'power3.out' },
+          scrollTrigger: { trigger: '[data-frame]', start: 'top 70%', once: true },
+        })
+        .from('[data-photo]', { scale: 1.09, duration: 1.8 }, 0)
+        .from('[data-intro] > *', { y: 28, opacity: 0, stagger: 0.09, clearProps: 'transform,opacity' }, 0)
+        .from('[data-glass]', { y: 44, opacity: 0, stagger: 0.08, clearProps: 'transform,opacity' }, 0.15)
+        .add(() => shown.current === 0 && glide(updates[0].progress), 0.35)
     },
     { scope: root },
   )
 
   useGSAP(
     () => {
+      const calm = prefersCalm()
+      all('card').forEach((card, i) => {
+        gsap.to(card.querySelector('[data-shade]'), {
+          opacity: i === index ? 1 : 0,
+          duration: calm ? 0 : 0.45,
+          ease: 'sine.out',
+          overwrite: true,
+        })
+      })
       if (shown.current === index) return
       shown.current = index
-      const calm = prefersCalm()
-
-      if (climb.current) {
-        climb.current.scrollTrigger?.kill()
-        climb.current.kill()
-        climb.current = null
-        find('photo').style.setProperty('--level', levelOf(updates[0]))
-      }
 
       gsap.to(weights.current, {
         ...updates.map((_, i) => (i === index ? 1 : 0)),
         duration: calm ? 0.25 : DISSOLVE,
+        delay: calm ? 0 : SETTLE,
         ease: 'sine.inOut',
         overwrite: true,
         onUpdate: () => blend(!calm),
       })
+      glide(updates[index].progress)
 
-      gsap.to(marker.current, {
-        progress: updates[index].progress,
-        level: levelOf(updates[index]),
-        ...(calm ? { duration: 0 } : GLIDE),
-        overwrite: true,
-        onUpdate: mark,
-      })
+      if (!calm) load(index)
     },
     { scope: root, dependencies: [index] },
   )
 
-  // One box serves every row. It appears in place, then glides from row to row.
+  // Every card gives a little when pressed and carries a light under the pointer. The last
+  // one is a link, so it only darkens, and its arrow leans on, while it is pointed at.
   useGSAP(
-    () => {
-      const box = find('box')
-      const fill = find('fill-level')
-      const row = gsap.utils.toArray('[data-row]')[index]
+    (_, contextSafe) => {
       const calm = prefersCalm()
-      const place = { y: row.offsetTop, height: row.offsetHeight }
-      const filled = updates[index].progress - 100
-      const move = { duration: calm ? 0 : 0.6, ease: 'power3.out', overwrite: 'auto' }
+      const cleanups = all('glass').map((card) => {
+        const [light] = card.querySelectorAll('[data-light]')
+        const isLink = card.hasAttribute('data-link')
+        gsap.set(light, { xPercent: -50, yPercent: -50 })
+        const follow = { duration: 0.6, ease: 'power3.out' }
+        const x = gsap.quickTo(light, 'x', follow)
+        const y = gsap.quickTo(light, 'y', follow)
+        let box // measured once on the way in, not on every move
 
-      if (boxed) {
-        // A box that is still fading out glides on from where it is.
-        if (!wasBoxed.current && Number(gsap.getProperty(box, 'opacity')) < 0.05) {
-          gsap.set(box, { ...place, overwrite: true })
-          gsap.set(fill, { xPercent: -100, overwrite: true })
+        const lean = (on) => {
+          if (!isLink) return
+          const to = { duration: calm ? 0 : 0.45, ease: 'power3.out', overwrite: true }
+          gsap.to(card.querySelector('[data-shade]'), { ...to, opacity: on ? 1 : 0 })
+          if (!calm) gsap.to(card.querySelector('[data-arrow]'), { ...to, x: on ? 5 : 0 })
         }
-        gsap.to(box, { ...move, ...place, opacity: 1 })
-        gsap.to(fill, { ...(calm ? { duration: 0 } : GLIDE), xPercent: filled, overwrite: true })
-      } else {
-        gsap.to(box, { opacity: 0, duration: calm ? 0 : 0.35, ease: 'sine.out', overwrite: true })
-      }
-      wasBoxed.current = boxed
+        const press = (down) =>
+          !calm && gsap.to(card, { scale: down ? 0.98 : 1, duration: down ? 0.14 : 0.5, ease: 'power3.out', overwrite: 'auto' })
 
-      // The two share a place, so one has left before the other arrives.
-      const swap = (name, isOn) =>
-        gsap.utils.toArray(`[data-${name}]`).forEach((label, i) => {
-          const on = isOn(i)
-          gsap.to(label, {
-            opacity: on ? 1 : 0,
-            duration: calm ? 0 : on ? 0.35 : 0.14,
-            delay: calm || !on ? 0 : 0.14,
-            ease: 'sine.out',
-            overwrite: true,
-          })
-        })
-      swap('percent', (i) => boxed && i === index)
-      swap('ready', (i) => !(boxed && i === index))
+        const events = {
+          pointerenter: (event) => {
+            lean(true)
+            if (calm || event.pointerType !== 'mouse') return
+            box = card.getBoundingClientRect()
+            const [left, top] = [event.clientX - box.left, event.clientY - box.top]
+            // Appears where the pointer came in, not where it last left.
+            x(left, left)
+            y(top, top)
+            gsap.to(light, { opacity: 1, duration: 0.5, ease: 'sine.out', overwrite: 'auto' })
+          },
+          pointermove: (event) => {
+            if (!box) return
+            x(event.clientX - box.left)
+            y(event.clientY - box.top)
+          },
+          pointerleave: () => {
+            box = undefined
+            lean(false)
+            press(false)
+            gsap.to(light, { opacity: 0, duration: 0.6, ease: 'sine.out', overwrite: 'auto' })
+          },
+          pointerdown: () => press(true),
+          pointerup: () => press(false),
+          pointercancel: () => press(false),
+          focus: () => lean(true),
+          blur: () => lean(false),
+        }
+        const safe = Object.entries(events).map(([name, handler]) => [name, contextSafe(handler)])
+        safe.forEach(([name, handler]) => card.addEventListener(name, handler))
+        return () => safe.forEach(([name, handler]) => card.removeEventListener(name, handler))
+      })
+      return () => cleanups.forEach((cleanup) => cleanup())
     },
-    { scope: root, dependencies: [index, boxed] },
+    { scope: root },
   )
 }

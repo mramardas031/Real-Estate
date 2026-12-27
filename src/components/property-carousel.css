@@ -1,0 +1,108 @@
+/* The property carousel. usePropertyCarousel sets the size and place of every card, and
+   --open, the width of the open one. */
+.property-stage {
+  --surface: #edf1f3; /* Casper, thinned until it only just stands out from white */
+  --frame: 0.5rem;
+  --radius: 1.5rem;
+  position: relative;
+  --tall: 42rem;
+  height: var(--tall);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+
+  @media (width >= 64rem) {
+    --tall: clamp(26rem, 100svh - 24rem, 38rem);
+  }
+}
+
+.property-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  contain: layout;
+  will-change: transform, width, height;
+}
+
+.property-link {
+  position: absolute;
+  top: calc(50% - 0.8125rem);
+  right: calc(100% - 0.5px);
+  height: 1.625rem;
+  fill: var(--surface);
+}
+
+.property-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Always as wide as the open card, so opening a card uncovers it and nothing rewraps.
+   The photo takes the width its own shape needs and the words get the rest. */
+.property-inner {
+  display: flex;
+  flex-direction: column-reverse;
+  width: var(--open);
+  height: 100%;
+  padding: var(--frame);
+
+  @media (width >= 64rem) {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.property-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 0.75rem 0.75rem;
+
+  @media (width >= 64rem) {
+    align-self: stretch;
+    padding: 1.5rem 1.25rem 1.25rem 1.5rem;
+  }
+}
+
+.property-side {
+  position: relative;
+  flex: none;
+  align-self: center;
+}
+
+/* Only limits, no fixed size: the whole photo shows and is never cropped or stretched. */
+.property-side img {
+  max-width: calc(var(--open) - 2 * var(--frame));
+  max-height: 21rem;
+  border-radius: calc(var(--radius) - var(--frame));
+
+  @media (width >= 64rem) {
+    max-width: calc(var(--open) * 0.58);
+    max-height: calc(var(--tall) - 2 * var(--frame));
+  }
+}
+
+.property-full {
+  position: absolute;
+  inset: var(--frame);
+  opacity: 0;
+  pointer-events: none;
+
+  /* The pills on phones are too narrow for a frame. */
+  @media (width < 40rem) {
+    inset: 0;
+  }
+}
+
+.property-full img {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius) - var(--frame));
+  object-fit: cover;
+}

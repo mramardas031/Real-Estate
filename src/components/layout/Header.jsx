@@ -11,7 +11,7 @@ export default function Header() {
     // them lets clicks through to the search bar and the page.
     <header
       className={`pointer-events-none fixed inset-x-0 top-0 z-40 transition-[padding] duration-300 ${
-        scrolled ? 'py-4' : 'py-4 lg:py-6'
+        scrolled ? 'py-5' : 'py-5 lg:py-7'
       }`}
     >
       <div className="flex items-center justify-between px-6 lg:px-12">

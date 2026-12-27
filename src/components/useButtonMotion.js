@@ -31,10 +31,13 @@ export function useArrowSlide(root) {
         .fromTo(label, { x: 0 }, { x: labelTravel }, 0.04)
 
       if (fill) {
+        const glass = 'glass' in button.dataset
         const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim()
         timeline
           .fromTo(fill, { scale: 0 }, { scale: () => (2.4 * button.offsetWidth) / fill.offsetWidth }, 0)
-          .to(label, { color: ink, duration: 0.3, ease: 'none' }, 0.12)
+          .to(label, { color: glass ? '#fff' : ink, duration: 0.3, ease: 'none' }, 0.12)
+        // The button's own white has to clear for the blue to be see-through.
+        if (glass) timeline.to(button, { backgroundColor: 'rgb(255 255 255 / 0)', duration: 0.3, ease: 'none' }, 0.05)
       }
 
       slide.current = (on) => {
@@ -69,13 +72,20 @@ export function useButtonMotion() {
   useGSAP(
     (_, contextSafe) => {
       const [pill] = gsap.utils.toArray('[data-pill]')
+      const glass = 'glass' in pill.dataset
+      let hovered = false
       motion.current = {
         leanX: gsap.quickTo(pill, 'x', { duration: 0.5, ease: 'power3.out' }),
         leanY: gsap.quickTo(pill, 'y', { duration: 0.5, ease: 'power3.out' }),
+        hover: (on) => {
+          hovered = on
+          motion.current.press(false)
+        },
         press: contextSafe((down) => {
           if (prefersCalm()) return
+          const rest = hovered && glass ? 0.95 : 1
           gsap.to(pill, {
-            scale: down ? 0.94 : 1,
+            scale: down ? rest - 0.06 : rest,
             duration: down ? 0.15 : 0.7,
             ease: down ? 'power2.out' : 'elastic.out(1, 0.45)',
             overwrite: 'auto',
@@ -89,6 +99,11 @@ export function useButtonMotion() {
   return {
     ...slide,
     ref: root,
+    onPointerEnter: (event) => {
+      if (!isMouse(event)) return
+      slide.onPointerEnter(event)
+      motion.current.hover(true)
+    },
     onPointerMove: (event) => {
       if (!isMouse(event) || prefersCalm()) return
       const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
@@ -97,7 +112,7 @@ export function useButtonMotion() {
     },
     onPointerLeave: () => {
       slide.onPointerLeave()
-      motion.current.press(false)
+      motion.current.hover(false)
       motion.current.leanX(0)
       motion.current.leanY(0)
     },

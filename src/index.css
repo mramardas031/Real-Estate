@@ -42,7 +42,7 @@
   --font-sans: 'Poppins', system-ui, sans-serif;
 
   /* Sampled from "colour palate.jpg": Black, Dove Grey and Casper, plus a deeper
-     black for the page behind the panels and a light Casper for small text. */
+     black for the dark panels and a light Casper for small text. */
   --color-ink: #161616;
   --color-coal: #262626;
   --color-dove: #676b6c;
@@ -61,11 +61,11 @@
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     color-scheme: dark;
-    scrollbar-color: var(--color-dove) var(--color-ink);
+    scrollbar-color: var(--color-dove) var(--color-white);
   }
 
   body {
-    @apply bg-ink font-sans text-mist antialiased;
+    @apply bg-white font-sans text-mist antialiased;
   }
 
   h1,
@@ -141,6 +141,7 @@
   container-type: size;
 }
 
+.hero-sky,
 .hero-name,
 .hero-shade {
   --unit: max(100cqw / 2688, 100cqh / 1512);
@@ -154,6 +155,20 @@
   .hero-shade {
     --baseline: calc(var(--unit) * 608);
   }
+}
+
+/* The sky picture is 2088 x 1100 image pixels and its sides join up. The strip is
+   one picture wider than the villa, so it can slide by a whole picture and start
+   over without a jump. */
+.hero-sky {
+  --tile: calc(var(--unit) * 2088);
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--unit) * 1344);
+  width: calc(var(--unit) * 2688 + var(--tile));
+  height: calc(var(--unit) * 1100);
+  background: url('/images/hero-sky.webp') 0 0 / var(--tile) 100% repeat-x;
+  will-change: transform;
 }
 
 /* Darkens the villa behind the text. The mask starts it below the name, so the
@@ -194,7 +209,7 @@
   padding: 0.1em 0.15em 0.2em;
 }
 
-/* Dusk over the evening sky, in the browns of the projects section, behind the text. */
+/* Dusk over the evening sky, in warm browns, behind the text. */
 .evening-shade {
   background: linear-gradient(to bottom, rgb(50 34 36 / 0.84), rgb(50 34 36 / 0.7) 26%, rgb(50 34 36 / 0.3) 42%, transparent 60%);
 
@@ -225,46 +240,11 @@
   will-change: transform, opacity;
 }
 
-/* The photo is as tall as the window allows, with the panel's padding around it. */
+/* The photo and the line below it are as tall as the window allows. */
 .progress-panel {
   @media (width >= 64rem) {
-    grid-template-columns: min(43%, (100svh - 7.5rem) * 0.8) 1fr;
+    grid-template-columns: min(43%, (100svh - 10rem) * 0.8) 1fr;
   }
-}
-
-/* A villa among trees at dusk, in its own muted colours. */
-.progress-backdrop {
-  filter: saturate(1.15) brightness(0.92);
-
-  @media (width >= 64rem) {
-    mask-image: linear-gradient(to right, transparent, #000 35%);
-  }
-}
-
-/* Only the sky of the photo is used: it fades out before the roof line. */
-.progress-clouds {
-  mix-blend-mode: soft-light;
-  mask-image: linear-gradient(to bottom, #000 25%, transparent 85%);
-}
-
-/* The browns of the two sections before, with Casper in the sky and Black at the foot. */
-.progress-tint {
-  --top: 0.5; /* on phones the text starts over the pale sky */
-  background:
-    linear-gradient(to bottom, rgb(50 34 36 / var(--top)), rgb(38 32 32 / 0.45)),
-    linear-gradient(115deg, rgb(170 187 197 / 0.2), rgb(92 62 56 / 0.4) 45%, rgb(50 34 36 / 0.3));
-}
-
-@media (width >= 64rem) {
-  .progress-tint {
-    --top: 0.28;
-  }
-}
-
-.progress-glass {
-  border: 1px solid rgb(170 187 197 / 0.28);
-  background: rgb(22 22 22 / 0.58);
-  backdrop-filter: blur(14px);
 }
 
 /* Photos dissolve into each other, so each keeps its own layer. */
@@ -272,85 +252,30 @@
   will-change: opacity;
 }
 
-/* --level is how far down the photo the building work has reached, in percent. */
-.built {
-  clip-path: inset(calc(var(--level) * 1%) 0 0);
+/* Frosted glass, brightest at its rim, where light gathers. */
+.glass-card {
+  border: 1px solid rgb(255 255 255 / 0.34);
+  background:
+    radial-gradient(90% 80% at var(--warm, 85% 110%), rgb(214 142 104 / 0.42), transparent 70%),
+    linear-gradient(160deg, rgb(223 230 234 / 0.36), rgb(170 187 197 / 0.27));
+  box-shadow:
+    inset 0 0 2rem rgb(255 255 255 / 0.28),
+    0 1rem 2.5rem -1.25rem rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(18px);
 }
 
-/* The line and number are moved, not laid out again, so they glide between pixels. */
-.build-marker {
-  container-type: size;
+/* Light caught in the glass under the pointer. */
+.glass-light {
+  background: radial-gradient(closest-side, rgb(255 214 184 / 0.3), rgb(226 150 104 / 0.12) 55%, transparent);
+  will-change: transform, opacity;
 }
 
-.build-line {
-  top: 0;
-  transform: translateY(calc(var(--level) * 1cqh - 2px));
-  will-change: transform;
-}
-
-/* The number stands on the line, but never leaves the photo. */
-.build-number {
-  top: 0;
-  transform: translateY(max(1.5rem, var(--level) * 1cqh - 1em - 1rem));
-  will-change: transform;
-}
-
-/* The property bands. Below 80rem they are cards of equal width. Above it they
-   share one row, and the photo and details keep the width of an open band, so
-   nothing inside stretches or rewraps while a band widens. The sizes come from
-   bandShape in src/data/projects.js, and an open band has the photo's own ratio. */
-.bands {
-  --gap: 0.625rem;
-  gap: var(--gap);
-  container-type: inline-size;
-}
-
-.band {
-  aspect-ratio: var(--card-ratio);
-}
-
-.band-photo {
-  width: 100%;
-}
-
-/* A villa is wider than a card, so its whole photo sits at the top and fades out. */
-@media (width < 80rem) {
-  .band-photo[data-type='Villa'] {
-    bottom: auto;
-    aspect-ratio: var(--photo-ratio);
-    mask-image: linear-gradient(#000 78%, transparent);
-  }
-}
-
-.band-line {
-  width: calc(100% - 2rem);
-}
-
-.band-details {
-  width: calc(100% - 1.5rem);
-}
-
-@media (width >= 80rem) {
-  .bands {
-    height: var(--band-height);
-  }
-
-  .band {
-    --open: calc(var(--band-height) * var(--photo-ratio));
-    aspect-ratio: auto;
-  }
-
-  .band-photo {
-    width: var(--open);
-  }
-
-  .band-line {
-    width: calc(var(--open) - 2rem);
-  }
-
-  .band-details {
-    width: calc(var(--open) - 1.5rem);
-  }
+/* The lamp behind the arrow of the last card. */
+.glass-lamp {
+  background: radial-gradient(circle at 60% 50%, rgb(255 226 190 / 0.95), rgb(226 150 104 / 0.75) 60%, rgb(214 142 104 / 0.35));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 2.25rem rgb(226 150 104 / 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

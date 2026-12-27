@@ -4,10 +4,10 @@ import { navLinks } from '../../data/company.js'
 import { ArrowIcon } from '../icons.jsx'
 import MeltShapes from '../MeltShapes.jsx'
 import { useArrowSlide } from '../useButtonMotion.js'
-import { popHandlers, usePopOut } from '../usePopOut.js'
+import { popGlass, popHandlers, usePopOut } from '../usePopOut.js'
 
 const linkClass =
-  'flex h-11 items-center gap-2.5 rounded-full text-base font-medium whitespace-nowrap text-white/85 transition-colors hover:bg-casper hover:text-ink focus-visible:bg-casper focus-visible:text-ink aria-[current=page]:text-casper hover:aria-[current=page]:text-ink focus-visible:aria-[current=page]:text-ink lg:text-[0.9375rem]'
+  `${popGlass} flex h-11 items-center gap-2.5 rounded-full text-base font-medium whitespace-nowrap text-white/85 transition-colors aria-[current=page]:text-casper hover:aria-[current=page]:text-white focus-visible:aria-[current=page]:text-white lg:text-[0.9375rem]`
 
 // Pops up like the other links, and its arrow slides across like the large buttons'.
 function ContactLink({ onClick }) {
@@ -23,7 +23,7 @@ function ContactLink({ onClick }) {
       <NavLink
         to="/contact"
         onClick={onClick}
-        className={`${linkClass} relative pr-4 pl-1.5 font-semibold`}
+        className={`${linkClass} relative pr-[0.8125rem] pl-[0.1875rem] font-semibold`}
         {...popHandlers}
         onPointerEnter={both('onPointerEnter')}
         onPointerLeave={both('onPointerLeave')}
@@ -69,11 +69,11 @@ export default function Menu() {
         className="invisible absolute top-full right-0 flex w-72 flex-col gap-3 pt-3 lg:top-0 lg:right-full lg:w-max lg:flex-row lg:pt-0 lg:pr-3"
       >
         <div data-segment className="relative p-3 lg:h-14 lg:p-1.5">
-          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0 backdrop-blur-md" />
           <ul className="relative lg:flex lg:divide-x lg:divide-white/20">
             {navLinks.map(({ to, label }) => (
               <li key={to} data-item className="lg:flex lg:h-5 lg:items-center lg:px-0.5 lg:my-3 lg:first:pl-0 lg:last:pr-0">
-                <NavLink to={to} onClick={close} className={`${linkClass} px-4`} {...popHandlers}>
+                <NavLink to={to} onClick={close} className={`${linkClass} px-[0.8125rem]`} {...popHandlers}>
                   {label}
                 </NavLink>
               </li>
@@ -81,7 +81,7 @@ export default function Menu() {
           </ul>
         </div>
         <div data-segment className="relative p-3 lg:h-14 lg:p-1.5">
-          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0" />
+          <span data-ring className="nav-ring absolute inset-0 rounded-[1.75rem] opacity-0 backdrop-blur-md" />
           <div data-item className="relative">
             <ContactLink onClick={close} />
           </div>
