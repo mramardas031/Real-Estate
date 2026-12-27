@@ -1,0 +1,84 @@
+/* The Homecoming section. The long media query is the `pinned` variant from index.css. */
+
+/* The promise and the guide: words alone on the sky. */
+.homecoming-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 3.6svh, 2.25rem);
+  padding: 7rem 1.25rem;
+
+  @media (prefers-reduced-motion: no-preference) and (height >= 35rem) {
+    position: absolute;
+    inset: 0;
+    padding-block: 5rem;
+  }
+}
+
+/* Sized by both sides of the screen, so it never runs out of either. */
+.homecoming-title {
+  max-width: 17ch;
+  font-size: clamp(1.75rem, min(8.8vw, 7svh), 4rem);
+  line-height: 1.12;
+
+  @media (width >= 64rem) {
+    font-size: clamp(2.75rem, min(6.2vw, 10.5svh), 6rem);
+    line-height: 1.06;
+  }
+}
+
+/* Dusk over the sunset, in the browns of the evening section, and black at the foot, where
+   the villa at night follows. */
+.homecoming-dusk {
+  background:
+    linear-gradient(to top, rgb(22 22 22 / 0.8), rgb(22 22 22 / 0.25) 30%, transparent 58%),
+    linear-gradient(rgb(50 34 36 / 0.5), rgb(50 34 36 / 0.5));
+}
+
+/* The two homes in equal halves: side by side on wide screens, one above the other on
+   narrow ones. */
+.homecoming-homes {
+  @media (width >= 64rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (height >= 35rem) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+
+    /* A photo catches the pointer only where it is, so the guide's button works. */
+    & > * {
+      pointer-events: auto;
+    }
+
+    @media (width < 64rem) {
+      grid-template-rows: 1fr 1fr;
+    }
+  }
+}
+
+/* Ink from the foot of the photo keeps the words readable over lit rooms and lawn. */
+.homecoming-shade {
+  background: linear-gradient(
+    to top,
+    rgb(22 22 22 / 0.94),
+    rgb(22 22 22 / 0.78) 24%,
+    rgb(22 22 22 / 0.44) 46%,
+    rgb(22 22 22 / 0.1) 70%,
+    transparent
+  );
+
+  /* The words fill more of a photo here. */
+  @media (width < 48rem) {
+    background: linear-gradient(
+      to top,
+      rgb(22 22 22 / 0.94),
+      rgb(22 22 22 / 0.8) 45%,
+      rgb(22 22 22 / 0.45) 68%,
+      transparent
+    );
+  }
+}

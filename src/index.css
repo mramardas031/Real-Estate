@@ -52,6 +52,10 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Tall enough screens, with motion allowed: scenes that hold still while the page scrolls.
+   The same condition is in useHomecomingMotion.js. */
+@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (height >= 35rem));
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -192,13 +196,80 @@
 
 /* Dusk over the evening sky, in the browns of the projects section, behind the text. */
 .evening-shade {
-  background:
-    linear-gradient(to top, rgb(22 22 22 / 0.88), rgb(22 22 22 / 0.7) 8%, transparent 26%),
-    linear-gradient(to bottom, rgb(50 34 36 / 0.84), rgb(50 34 36 / 0.7) 38%, transparent 66%);
+  background: linear-gradient(to bottom, rgb(50 34 36 / 0.84), rgb(50 34 36 / 0.7) 26%, rgb(50 34 36 / 0.3) 42%, transparent 60%);
 
+  /* Many small steps, so the shade has no visible edge against the sky. */
   @media (orientation: landscape) {
-    background: linear-gradient(to right, rgb(50 34 36 / 0.84), rgb(60 39 38 / 0.76) 44%, transparent 70%);
+    background: linear-gradient(
+      to right,
+      rgb(50 34 36 / 0.82),
+      rgb(52 35 36 / 0.76) 22%,
+      rgb(55 37 37 / 0.62) 38%,
+      rgb(58 38 38 / 0.38) 52%,
+      rgb(60 39 38 / 0.15) 66%,
+      transparent 80%
+    );
   }
+}
+
+/* On upright screens the text at the foot lies over the lit windows, so this part of
+   the shade stays when the rest fades. */
+.evening-foot {
+  height: 20rem;
+  background: linear-gradient(to top, rgb(22 22 22 / 0.92), rgb(22 22 22 / 0.8) 45%, rgb(22 22 22 / 0.45) 72%, transparent);
+}
+
+/* Each word keeps its own layer, so it moves by fractions of a pixel and does not
+   snap when it comes to rest. */
+.evening-word {
+  will-change: transform, opacity;
+}
+
+/* The photo is as tall as the window allows, with the panel's padding around it. */
+.progress-panel {
+  @media (width >= 64rem) {
+    grid-template-columns: min(43%, (100svh - 7.5rem) * 0.8) 1fr;
+  }
+}
+
+/* A villa among trees at dusk, in its own muted colours. */
+.progress-backdrop {
+  filter: saturate(1.15) brightness(0.92);
+
+  @media (width >= 64rem) {
+    mask-image: linear-gradient(to right, transparent, #000 35%);
+  }
+}
+
+/* Only the sky of the photo is used: it fades out before the roof line. */
+.progress-clouds {
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 85%);
+}
+
+/* The browns of the two sections before, with Casper in the sky and Black at the foot. */
+.progress-tint {
+  --top: 0.5; /* on phones the text starts over the pale sky */
+  background:
+    linear-gradient(to bottom, rgb(50 34 36 / var(--top)), rgb(38 32 32 / 0.45)),
+    linear-gradient(115deg, rgb(170 187 197 / 0.2), rgb(92 62 56 / 0.4) 45%, rgb(50 34 36 / 0.3));
+}
+
+@media (width >= 64rem) {
+  .progress-tint {
+    --top: 0.28;
+  }
+}
+
+.progress-glass {
+  border: 1px solid rgb(170 187 197 / 0.28);
+  background: rgb(22 22 22 / 0.58);
+  backdrop-filter: blur(14px);
+}
+
+/* Photos dissolve into each other, so each keeps its own layer. */
+.progress-photo {
+  will-change: opacity;
 }
 
 /* --level is how far down the photo the building work has reached, in percent. */
@@ -206,12 +277,22 @@
   clip-path: inset(calc(var(--level) * 1%) 0 0);
 }
 
-.build-line {
-  top: calc(var(--level) * 1%);
+/* The line and number are moved, not laid out again, so they glide between pixels. */
+.build-marker {
+  container-type: size;
 }
 
+.build-line {
+  top: 0;
+  transform: translateY(calc(var(--level) * 1cqh - 2px));
+  will-change: transform;
+}
+
+/* The number stands on the line, but never leaves the photo. */
 .build-number {
-  bottom: calc((100 - var(--level)) * 1% + 1rem);
+  top: 0;
+  transform: translateY(max(1.5rem, var(--level) * 1cqh - 1em - 1rem));
+  will-change: transform;
 }
 
 /* The property bands. Below 80rem they are cards of equal width. Above it they

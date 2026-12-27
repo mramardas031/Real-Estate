@@ -1,7 +1,6 @@
-import Assurance from '../components/Assurance.jsx'
-import Buyers from '../components/Buyers.jsx'
 import Evening from '../components/Evening.jsx'
 import Hero from '../components/Hero.jsx'
+import Homecoming from '../components/Homecoming.jsx'
 import Projects from '../components/Projects.jsx'
 import SiteProgress from '../components/SiteProgress.jsx'
 import Visit from '../components/Visit.jsx'
@@ -18,8 +17,7 @@ export default function Home() {
         <Projects />
         <Evening />
         <SiteProgress />
-        <Assurance />
-        <Buyers />
+        <Homecoming />
         <Visit />
       </div>
     </>

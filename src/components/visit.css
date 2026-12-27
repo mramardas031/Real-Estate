@@ -1,0 +1,139 @@
+/* The Visit section. --w is the width the villa's picture is drawn at. In the picture the
+   house stands between 19% and 82% of the width, and 21% and 71% of the height. */
+.visit {
+  --w: 168vw;
+  --night: #0f1014; /* the sky and lawn of the night picture, where it fades out */
+  background: linear-gradient(#17151a, var(--night) 60%);
+
+  @media (width >= 40rem) {
+    --w: 132vw;
+  }
+
+  @media (width >= 64rem) {
+    --w: min(100vw, max(168svh, 66rem));
+    height: calc(100svh - 1.5rem);
+    min-height: 42rem;
+  }
+}
+
+.visit-title {
+  max-width: 9em;
+  font-size: clamp(2.375rem, 11vw, 4.5rem);
+  line-height: 1.08;
+
+  @media (width >= 64rem) {
+    font-size: clamp(3rem, min(5vw, 8.4svh), 6rem);
+  }
+}
+
+.visit-text {
+  max-width: 26rem;
+
+  /* Beside the house, on the dark trees. */
+  @media (width >= 64rem) {
+    max-width: 19rem;
+  }
+}
+
+/* On narrow screens this keeps a place for the house between the words and the choices.
+   On wide ones the picture belongs to the whole panel. */
+.visit-view {
+  position: relative;
+  z-index: -1;
+  height: calc(var(--w) * 0.31);
+  margin-block: 1.5rem 1.25rem;
+
+  @media (width >= 64rem) {
+    position: static;
+    height: 0;
+    margin: 0;
+  }
+}
+
+.visit-scene {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--w) * -0.115);
+  left: calc(var(--w) * -0.175);
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, rgb(0 0 0 / 0.1) 6%, rgb(0 0 0 / 0.5) 14%, rgb(0 0 0 / 0.9) 22%, #000 28%),
+    linear-gradient(transparent, #000 20%, #000 72%, transparent);
+  mask-composite: intersect;
+
+  @media (width >= 64rem) {
+    top: 0;
+    right: calc(var(--w) * -0.13);
+    left: auto;
+  }
+}
+
+/* It steps back from the front door. */
+.visit-camera {
+  transform-origin: 56% 60%;
+  will-change: transform;
+}
+
+.visit-plan {
+  /* The first column always fits the longest project name. */
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(31.5rem, 1.05fr) minmax(0, 1fr);
+  }
+
+  @media (width >= 80rem) {
+    grid-template-columns: minmax(31.5rem, 1.05fr) minmax(0, 1fr) auto;
+  }
+}
+
+.visit-book {
+  @media (64rem <= width < 80rem) {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 80rem) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    width: 15rem;
+  }
+}
+
+.visit-option {
+  border-radius: 1rem;
+  background: rgb(170 187 197 / 0.08);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  & .visit-quiet {
+    color: var(--color-casper);
+    transition: color 0.3s;
+  }
+
+  &:hover:not(:has(:checked)) {
+    background: rgb(170 187 197 / 0.2);
+  }
+
+  /* The pill behind it is the background. */
+  &:has(:checked) {
+    background: transparent;
+    color: var(--color-ink);
+
+    & .visit-quiet {
+      color: var(--color-ink);
+    }
+
+    @media (forced-colors: active) {
+      outline: 2px solid;
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}

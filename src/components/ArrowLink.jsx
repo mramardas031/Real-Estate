@@ -8,13 +8,14 @@ const variants = {
   dark: { pill: 'bg-ink text-white', fill: 'bg-white', icon: 'bg-casper text-ink' },
 }
 
-export default function ArrowLink({ to, children, variant = 'solid', className = '' }) {
+export default function ArrowLink({ to, children, variant = 'solid', className = '', ...props }) {
   const { pill, fill, icon } = variants[variant]
   const motionProps = useButtonMotion()
 
   return (
     <Link
       to={to}
+      {...props}
       {...motionProps}
       className={`inline-flex touch-manipulation rounded-full text-sm font-semibold whitespace-nowrap ${className}`}
     >

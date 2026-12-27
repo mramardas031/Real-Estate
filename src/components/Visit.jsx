@@ -1,57 +1,150 @@
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { projects } from '../data/projects.js'
+import { visitDays } from '../data/visit.js'
 import ArrowLink from './ArrowLink.jsx'
-import { Heading } from './Panel.jsx'
+import { useChoiceMotion, useVisitMotion } from './useVisitMotion.js'
+import './visit.css'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+// One choice out of a few. The options are all the same size, so a single pill can slide
+// from one to the next.
+function Choice({ legend, name, options, value, onChange, className, optionClassName, children }) {
+  const root = useRef(null)
+  useChoiceMotion(root, value)
 
-// The villa from the top of the page, later the same evening.
+  return (
+    <fieldset data-rise className="flex min-w-0 flex-col">
+      <legend className="mb-3 text-base text-mist">{legend}</legend>
+      <div ref={root} className={`relative isolate grid flex-1 ${className}`}>
+        <span data-pill aria-hidden="true" className="absolute top-0 left-0 -z-10 rounded-2xl bg-casper" />
+        {options.map((option) => (
+          <label key={option.value} className={`visit-option ${optionClassName}`}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+              aria-label={option.label}
+              className="sr-only"
+            />
+            {children(option)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+const homes = projects.map(({ slug, name, location }) => ({
+  value: slug,
+  name,
+  location,
+  label: `${name}, ${location}`,
+}))
+
+// The villa from the top of the page, in the same frame. It arrives in the hero's sunset
+// and is in full night by the time the panel fills the screen. The visit is planned on
+// its dark lawn, and the choices go along to the contact page.
 export default function Visit() {
   const root = useRef(null)
+  const [days] = useState(() => visitDays())
+  const [home, setHome] = useState(homes[0].value)
+  const [day, setDay] = useState(() => (days.find(({ saturday }) => saturday) ?? days[0]).value)
+  useVisitMotion(root, { home, day })
 
-  useGSAP(
-    () => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          '[data-villa]',
-          { scale: 1.14 },
-          {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: 1 },
-          },
-        )
-      })
-    },
-    { scope: root },
-  )
+  const chosenHome = homes.find(({ value }) => value === home)
+  const chosenDay = days.find(({ value }) => value === day)
 
   return (
     <section
       ref={root}
-      className="relative isolate flex h-[44rem] max-h-[calc(100svh-1rem)] min-h-[34rem] flex-col justify-end overflow-clip rounded-3xl p-5 text-white sm:p-8 lg:h-[calc(100svh-1.5rem)] lg:max-h-none lg:p-12"
+      aria-labelledby="visit"
+      className="visit relative isolate flex flex-col overflow-clip rounded-3xl px-5 pt-24 pb-6 text-white sm:px-8 sm:pb-8 lg:px-12 lg:pb-10"
     >
-      <img
-        data-villa
-        src="/images/evening/villa-lit.webp"
-        alt="The villa at night with every window lit"
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 -z-10 size-full object-cover object-[36%_50%] max-md:h-3/4 lg:object-center"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink from-25% via-ink/75 via-45% to-transparent to-65% lg:from-0% lg:via-ink/40 lg:via-35% lg:to-60%" />
-      <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
-        <div>
-          <Heading>Visit a project in person.</Heading>
-          <p className="mt-4 max-w-md text-lg text-mist">
-            Choose a project and a day. We’ll walk you through the site and answer your questions.
-          </p>
+      <h2 id="visit" data-title className="visit-title font-normal tracking-tight">
+        Visit a project in person.
+      </h2>
+      <p data-after className="visit-text mt-5 text-lg text-pretty text-mist">
+        Choose a project and a day. We’ll walk you through the site and answer your questions.
+      </p>
+
+      <div className="visit-view">
+        <div className="visit-scene">
+          <div data-scene className="visit-camera absolute inset-0">
+            <img
+              src="/images/evening/villa-lit.webp"
+              alt="The villa at night with every window lit"
+              width="2400"
+              height="1350"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full"
+            />
+            <img
+              data-sunset
+              src="/images/villa.webp"
+              alt=""
+              width="2688"
+              height="1512"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full opacity-0"
+            />
+          </div>
         </div>
-        <ArrowLink to="/contact" className="shrink-0 self-start md:self-auto">
-          Book a Site Visit
-        </ArrowLink>
+      </div>
+
+      <div className="visit-plan mt-auto grid gap-x-10 gap-y-7">
+        <Choice
+          legend="Project"
+          name="visit-project"
+          options={homes}
+          value={home}
+          onChange={setHome}
+          className="grid-cols-2 gap-1 sm:grid-cols-3"
+          optionClassName="px-3.5 py-2.5"
+        >
+          {({ name, location }) => (
+            <>
+              <span className="block text-base leading-snug font-medium min-[22.5rem]:whitespace-nowrap">{name}</span>
+              <span className="visit-quiet block text-sm leading-snug">{location}</span>
+            </>
+          )}
+        </Choice>
+
+        <Choice
+          legend="Day"
+          name="visit-day"
+          options={days}
+          value={day}
+          onChange={setDay}
+          className="grid-cols-7 gap-1"
+          optionClassName="flex flex-col justify-center py-3 text-center"
+        >
+          {({ weekday, day: number, month }) => (
+            <>
+              <span className="visit-quiet block text-sm leading-tight">{weekday}</span>
+              <span className="my-1 block text-2xl leading-none font-medium tabular-nums xl:text-[1.75rem]">{number}</span>
+              <span className="visit-quiet block text-sm leading-tight">{month}</span>
+            </>
+          )}
+        </Choice>
+
+        <div data-rise className="visit-book flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+          <p aria-live="polite" className="text-lg leading-snug">
+            <span className="block overflow-hidden font-medium">
+              <span key={home} data-chosen="home" className="block">
+                {chosenHome.name}
+              </span>
+            </span>
+            <span className="block overflow-hidden text-mist">
+              <span key={day} data-chosen="day" className="block whitespace-nowrap">
+                {chosenDay.label}
+              </span>
+            </span>
+          </p>
+          <ArrowLink to={`/contact?${new URLSearchParams({ project: home, day })}`}>Book a Site Visit</ArrowLink>
+        </div>
       </div>
     </section>
   )

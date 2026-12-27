@@ -3,8 +3,6 @@
 // To change a photo: put it in public/images/properties, set `image` to its path
 // and describe it in `alt`. Save it at 1400 x 1344 pixels, the ratio in bandShape,
 // and an open band shows all of it. On phones, towers show the middle of the photo.
-// Projects under construction also need `stands`: how far down the photo the roof
-// and the ground are, in percent, so the progress section can fill the building.
 // Villas have one `price`. Towers list a price for each home size in `homes`.
 const towerHomes = [
   { size: '4 BHK', price: '₹7 Cr' },
@@ -78,7 +76,6 @@ export const projects = [
     area: '3,600 to 6,000 sq ft',
     handover: 'Ready Dec 2027',
     image: '/images/properties/the-sail.webp',
-    stands: { top: 9, ground: 93 },
     alt: 'Curved glass tower rising above palm trees at dusk',
   },
   {
@@ -93,7 +90,6 @@ export const projects = [
     handover: 'Ready Jun 2029',
     price: '₹12 Cr',
     image: '/images/properties/travertine-house.webp',
-    stands: { top: 12, ground: 84 },
     alt: 'Three-storey stone villa with broad entrance steps and a curved drive',
   },
 ]
