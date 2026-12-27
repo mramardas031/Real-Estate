@@ -4,4 +4,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Listen on the local network so phones on the same Wi-Fi can open the site
+  server: { host: true },
 })
