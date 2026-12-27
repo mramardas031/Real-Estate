@@ -8,7 +8,11 @@ import { useProgressMotion } from './useProgressMotion.js'
 
 const formatDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-const homes = updates.map((update) => ({ ...update, building: projects.find(({ name }) => name === update.project) }))
+// Each home shows the photo it has in the properties section.
+const homes = updates.map((update) => {
+  const building = projects.find(({ name }) => name === update.project)
+  return { ...update, building, photo: building.photo ?? building }
+})
 
 const cardClass =
   'glass-card relative isolate flex min-h-40 cursor-pointer touch-manipulation overflow-hidden rounded-[2.25rem] p-5 text-left text-white sm:p-6 lg:min-h-0 lg:p-5 xl:rounded-[2.75rem] xl:p-6'
@@ -115,8 +119,8 @@ export default function SiteProgress() {
                 style={{ opacity: i ? 0 : 1 }}
               >
                 <img
-                  src={home.image ?? home.building.image}
-                  alt={`${home.project} as it will look when finished. ${home.building.alt}`}
+                  src={home.photo.image}
+                  alt={`${home.project} as it will look when finished. ${home.photo.alt}`}
                   loading="lazy"
                   decoding="async"
                   className="size-full object-cover"
