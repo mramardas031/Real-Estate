@@ -10,5 +10,6 @@ npm run lint
 ```
 
 Content lives in `src/data/`. Everything there is placeholder text to replace before launch.
-The home page is built; every other route shows the error page for now.
+The contact form opens the visitor's email app until `enquiryEndpoint` is set in
+`src/data/company.js`.
 The host must serve `index.html` for all routes.

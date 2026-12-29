@@ -1,0 +1,86 @@
+/* The options of a Choice, on a dark panel. */
+.choice-option {
+  border-radius: 1rem;
+  background: rgb(170 187 197 / 0.08);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+
+  & .choice-quiet {
+    color: var(--color-casper);
+    transition: color 0.3s;
+  }
+
+  &:hover:not([data-lit]) {
+    background: rgb(170 187 197 / 0.2);
+  }
+
+  /* The pill behind it is the background. */
+  &[data-lit] {
+    background: transparent;
+    color: var(--color-ink);
+
+    & .choice-quiet {
+      color: var(--color-ink);
+    }
+  }
+
+  &:has(:checked) {
+    @media (forced-colors: active) {
+      outline: 2px solid;
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}
+
+/* Outlined buttons. The white pill slides to the chosen one. */
+.choice-outlined {
+  & .choice-option {
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+
+  & .choice-option,
+  & .choice-option:hover:not([data-lit]) {
+    background: transparent;
+  }
+
+  & .choice-option:hover,
+  & .choice-option:has(:checked) {
+    border-color: var(--color-white);
+  }
+
+  & .choice-option:not([data-lit]) .choice-quiet {
+    color: var(--color-mist);
+  }
+
+  & .choice-pill {
+    border-radius: 999px;
+    background: var(--color-white);
+  }
+}
+
+/* No boxes but the white one of the chosen option. */
+.choice-bare {
+  & .choice-option {
+    border-radius: 999px;
+  }
+
+  & .choice-option:not([data-lit]) {
+    background: transparent;
+  }
+
+  & .choice-pill {
+    border-radius: 999px;
+    background: var(--color-white);
+  }
+}

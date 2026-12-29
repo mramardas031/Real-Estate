@@ -1,11 +1,8 @@
 import { useRef } from 'react'
-import { projects } from '../data/projects.js'
+import { carpetText, photoOf, projectsByStatus, statusText } from '../data/projects.js'
 import ArrowLink from './ArrowLink.jsx'
 import { usePropertyCarousel } from './usePropertyCarousel.js'
 import './property-carousel.css'
-
-const statusOrder = ['Completed', 'Ongoing', 'Upcoming']
-const ordered = projects.toSorted((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status))
 
 // The values explain themselves, so their labels are only read out.
 function Fact({ label, children }) {
@@ -18,8 +15,8 @@ function Fact({ label, children }) {
 }
 
 function Card({ project, open, onShow }) {
-  const { slug, name, line, status, location, configurations, homes, area, handover, price } = project
-  const { image, alt } = project.photo ?? project
+  const { slug, name, line, location, configurations, homes, handover, price, rera } = project
+  const { image, alt } = photoOf(project)
 
   return (
     <li data-card className="property-card">
@@ -54,8 +51,9 @@ function Card({ project, open, onShow }) {
               )}
               <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-[0.9375rem] text-dove lg:mt-4">
                 <Fact label="Location">{location}</Fact>
-                <Fact label="Built-up area">{area}</Fact>
+                <Fact label="Size">{carpetText(project)}</Fact>
                 <Fact label="Handover">{handover}</Fact>
+                <Fact label="Registration">RERA number {rera || 'to be added'}</Fact>
               </dl>
               <ArrowLink to={`/projects/${slug}`} variant="dark" draggable={false} className="mt-4 lg:mt-6">
                 View Project
@@ -64,7 +62,9 @@ function Card({ project, open, onShow }) {
           </div>
           <div data-side className="property-side">
             <img src={image} alt={alt} draggable={false} loading="lazy" decoding="async" />
-            <p className="glass absolute top-3 left-3 rounded-full px-3 py-1 text-sm leading-snug text-white">{status}</p>
+            <p className="glass absolute top-3 left-3 rounded-full px-3 py-1 text-sm leading-snug text-white">
+              {statusText(project)}
+            </p>
           </div>
         </div>
       </article>
@@ -92,7 +92,7 @@ export default function PropertyCarousel({ children }) {
         className="property-stage -mx-5 sm:-mx-8 lg:-mx-12"
         {...stageProps}
       >
-        {ordered.map((project, i) => (
+        {projectsByStatus.map((project, i) => (
           <Card key={project.slug} project={project} open={i === active} onShow={() => show(i)} />
         ))}
       </ul>

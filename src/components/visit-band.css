@@ -1,0 +1,29 @@
+.visit-band {
+  container-type: inline-size;
+  min-height: 34rem;
+  background: #0d0e10;
+
+  @media (width >= 64rem) {
+    min-height: min(46rem, 88svh);
+  }
+}
+
+/* As wide as the panel. See-through, with the lowest fifth of the letters cut off by the edge. */
+.visit-band-name {
+  height: 0.57em;
+  font-size: 25cqw;
+  font-weight: 700;
+  line-height: 0.72; /* about the height of a capital */
+  letter-spacing: -0.04em;
+  text-indent: -0.06em; /* balances the space beside the L and after the Y */
+  white-space: nowrap;
+  opacity: 0.42;
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.3));
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-out-soft);
+
+  .visit-band:has([data-pill]:hover, a:focus-visible) & {
+    opacity: 0.7;
+  }
+}

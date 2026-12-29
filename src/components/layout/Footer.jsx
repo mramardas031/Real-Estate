@@ -33,6 +33,15 @@ export default function Footer() {
             {company.email}
           </a>
           <p className="py-1.5 text-casper">{company.address}</p>
+          <p className="py-1.5 text-casper">{company.hours}</p>
+          {[
+            ...(company.whatsapp ? [{ label: 'WhatsApp', url: `https://wa.me/${company.whatsapp}` }] : []),
+            ...company.social,
+          ].map(({ label, url }) => (
+            <a key={url} href={url} className={`${linkClass} mr-5`}>
+              {label}
+            </a>
+          ))}
         </address>
       </div>
       <div className="mt-16 flex flex-col gap-2 text-sm text-casper md:flex-row md:justify-between md:gap-10">

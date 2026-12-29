@@ -1,4 +1,8 @@
-// The days offered for a site visit on the home page: this many, starting tomorrow.
+// The line above the button in the last section of the home page. It is the company's own
+// words, not a customer quote, so it carries no name.
+export const visitLine = 'Come by in the evening, when the lights are on.'
+
+// The days offered for a site visit on the contact page: this many, starting tomorrow.
 export const daysOffered = 7
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -21,3 +25,10 @@ export function visitDays(today = new Date()) {
     }
   })
 }
+
+// Parts of the day for a visit. They follow the opening hours in company.js.
+export const visitTimes = [
+  { value: 'morning', name: 'Morning', hours: '10 to 1' },
+  { value: 'afternoon', name: 'Afternoon', hours: '1 to 4' },
+  { value: 'evening', name: 'Evening', hours: '4 to 6' },
+]

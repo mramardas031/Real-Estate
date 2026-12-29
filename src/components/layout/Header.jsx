@@ -1,10 +1,12 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useScrolled } from '../../hooks.js'
 import Logo from '../Logo.jsx'
 import Menu from './Menu.jsx'
 
 export default function Header() {
   const scrolled = useScrolled()
+  // On wide screens the projects page opens with a slightly narrower panel.
+  const narrow = useLocation().pathname === '/projects'
 
   return (
     // Two floating pieces, the logo and the menu button. The empty part between
@@ -14,7 +16,7 @@ export default function Header() {
         scrolled ? 'py-5' : 'py-5 lg:py-7'
       }`}
     >
-      <div className="flex items-center justify-between px-6 lg:px-12">
+      <div className={`flex items-center justify-between px-6 lg:px-12 ${narrow ? 'xl:px-20' : ''}`}>
         <Link
           to="/"
           aria-label="Legacy Residences, home"

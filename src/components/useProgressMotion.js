@@ -120,7 +120,7 @@ export function useProgressMotion(root, index) {
   )
 
   // Every card gives a little when pressed and carries a light under the pointer. The last
-  // one is a link, so it only darkens, and its arrow leans on, while it is pointed at.
+  // one has no photo of its own, so it only darkens, and its arrow leans on, while it is pointed at.
   useGSAP(
     (_, contextSafe) => {
       const calm = prefersCalm()

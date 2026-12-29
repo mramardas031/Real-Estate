@@ -62,6 +62,7 @@ export default function Evening() {
             <p className="mt-3 max-w-sm text-lg text-mist">
               Rooms are placed for sun, shade and views before the outside is drawn.
             </p>
+            <p className="mt-2 text-sm text-mist">Travertine House, artist’s impression</p>
           </div>
         </div>
       </div>

@@ -1,17 +1,15 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { projects } from '../data/projects.js'
-import { updates } from '../data/updates.js'
+import { photoOf, projects } from '../data/projects.js'
+import { formatDate, updates } from '../data/updates.js'
 import { ArrowIcon } from './icons.jsx'
 import { Heading, Panel } from './Panel.jsx'
 import { useProgressMotion } from './useProgressMotion.js'
 
-const formatDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-
 // Each home shows the photo it has in the properties section.
 const homes = updates.map((update) => {
   const building = projects.find(({ name }) => name === update.project)
-  return { ...update, building, photo: building.photo ?? building }
+  return { ...update, building, photo: photoOf(building) }
 })
 
 const cardClass =
@@ -47,16 +45,14 @@ function Ring({ progress }) {
   )
 }
 
-function HomeCard({ home, chosen, onChoose, warm }) {
+function HomeCard({ home, onChoose, warm }) {
   return (
-    <button
-      type="button"
+    <Link
+      to={`/construction-updates#${home.building.slug}`}
       data-card
       data-glass
-      aria-pressed={chosen}
       onPointerEnter={(event) => event.pointerType === 'mouse' && onChoose()}
       onFocus={onChoose}
-      onClick={onChoose}
       style={{ '--warm': warm }}
       className={`${cardClass} flex-col justify-between gap-5`}
     >
@@ -67,7 +63,7 @@ function HomeCard({ home, chosen, onChoose, warm }) {
           <span className="mt-1 block text-[0.9375rem] leading-snug">
             {home.title}
             <time dateTime={home.date} className="block">
-              {formatDate.format(new Date(home.date))}
+              {formatDate(home.date)}
             </time>
           </span>
         </span>
@@ -81,12 +77,12 @@ function HomeCard({ home, chosen, onChoose, warm }) {
           {home.building.handover}
         </span>
       </span>
-    </button>
+    </Link>
   )
 }
 
-// Pointing at a home, tabbing to it or tapping it dissolves the photo into that home and
-// moves the line below it to how far the work has come.
+// Pointing at a home or tabbing to it dissolves the photo into that home and moves the line
+// below it to how far the work has come. Choosing it opens its construction updates.
 export default function SiteProgress() {
   const root = useRef(null)
   const [index, setIndex] = useState(0)
@@ -104,7 +100,7 @@ export default function SiteProgress() {
             Progress you can see.
           </Heading>
           <p className="mt-4 max-w-lg text-lg text-balance text-mist">
-            Choose a home to see how far it has come. Pictures show the finished homes.
+            Choose a home to see how far it has come. Homes still being built are shown as artist’s impressions.
           </p>
         </div>
 
@@ -149,7 +145,6 @@ export default function SiteProgress() {
             <HomeCard
               key={home.id}
               home={home}
-              chosen={i === index}
               onChoose={() => setIndex(i)}
               warm={['100% 100%', '0% 110%', '50% 120%'][i]}
             />

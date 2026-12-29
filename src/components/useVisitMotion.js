@@ -10,7 +10,7 @@ const MOTION = '(prefers-reduced-motion: no-preference)'
 
 // Night falls over the villa while the panel comes into view, and the camera steps back
 // until the whole house is in the frame. Without motion it is simply night.
-export function useVisitMotion(root, { home, day }) {
+export function useVisitMotion(root) {
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION, () => {
@@ -52,26 +52,11 @@ export function useVisitMotion(root, { home, day }) {
           duration: 1.2,
           stagger: 0.12,
           ease: 'power3.out',
-          scrollTrigger: { trigger: '.visit-plan', start: 'top 92%', once: true },
+          scrollTrigger: { trigger: '[data-end]', start: 'top 92%', once: true },
         })
       })
     },
     { scope: root },
-  )
-
-  // A new choice rolls up into the summary beside the button.
-  const shown = useRef({ home, day })
-  useGSAP(
-    () => {
-      const changed = Object.entries({ home, day }).filter(([key, value]) => shown.current[key] !== value)
-      shown.current = { home, day }
-      if (!changed.length || !window.matchMedia(MOTION).matches) return
-      gsap.from(
-        changed.map(([key]) => root.current.querySelector(`[data-chosen=${key}]`)),
-        { yPercent: 100, duration: 0.5, ease: 'power3.out' },
-      )
-    },
-    { dependencies: [home, day] },
   )
 }
 
@@ -81,19 +66,18 @@ export function useChoiceMotion(root, value) {
   const placed = useRef(false)
 
   const place = (duration) => {
-    const option = root.current?.querySelector('input:checked')?.parentElement
+    const option = root.current?.querySelector('[data-lit]')
     if (!option) return
     const { left, top } = root.current.getBoundingClientRect()
     const { width, height, ...box } = option.getBoundingClientRect().toJSON()
     const [x, y] = [box.left - left, box.top - top]
     const pill = root.current.querySelector('[data-pill]')
-    gsap.set(pill, { width, height })
-    gsap.to(pill, { x, y, duration, ease: 'power3.out', overwrite: 'auto' })
+    gsap.to(pill, { x, y, width, height, duration, ease: 'expo.out', overwrite: 'auto' })
   }
 
   useGSAP(
     () => {
-      place(placed.current && window.matchMedia(MOTION).matches ? 0.5 : 0)
+      place(placed.current && window.matchMedia(MOTION).matches ? 0.8 : 0)
       placed.current = true
     },
     { dependencies: [value] },
@@ -103,6 +87,7 @@ export function useChoiceMotion(root, value) {
   useGSAP(() => {
     const observer = new ResizeObserver(() => place(0))
     observer.observe(root.current)
+    root.current.querySelectorAll('label, button').forEach((option) => observer.observe(option))
     return () => observer.disconnect()
   }, [])
 }

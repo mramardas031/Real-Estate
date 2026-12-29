@@ -5,14 +5,18 @@
   --frame: 0.5rem;
   --radius: 1.5rem;
   position: relative;
-  --tall: 42rem;
+  --tall: 46rem;
   height: var(--tall);
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
 
+  @media (width >= 40rem) {
+    --tall: 42rem;
+  }
+
   @media (width >= 64rem) {
-    --tall: clamp(26rem, 100svh - 24rem, 38rem);
+    --tall: clamp(28rem, 100svh - 24rem, 38rem);
   }
 }
 

@@ -1,14 +1,11 @@
-import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Footer from './Footer.jsx'
 import Header from './Header.jsx'
+import { useScrollMemory } from './useScrollMemory.js'
 
 export default function Layout() {
   const { pathname } = useLocation()
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname])
+  useScrollMemory()
 
   return (
     <>

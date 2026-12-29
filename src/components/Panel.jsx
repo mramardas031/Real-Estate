@@ -1,7 +1,9 @@
 const tones = {
   casper: 'on-light bg-casper text-ink',
+  cool: 'on-light bg-cool text-ink',
   white: 'on-light bg-white text-ink',
   coal: 'bg-coal text-white',
+  glass: 'bg-ink text-white', // for a panel that lays see-through black over a photo
   dove: 'bg-dove text-white',
 }
 

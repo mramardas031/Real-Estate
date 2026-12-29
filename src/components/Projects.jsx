@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { useRef } from 'react'
+import { priceNote, startingPrice } from '../data/projects.js'
 import ArrowLink from './ArrowLink.jsx'
 import { Heading, Panel } from './Panel.jsx'
 import PropertyCarousel from './PropertyCarousel.jsx'
@@ -59,7 +60,10 @@ export default function Projects() {
             “Come home to the last light of the day.”
           </Heading>
           <p data-intro="after" className="mt-4 text-lg text-balance text-dove">
-            Villas and towers made for long evenings, from ₹7 Cr.
+            Villas and towers made for long evenings, from {startingPrice}.
+          </p>
+          <p data-intro="after" className="mt-1 text-[0.9375rem] text-balance text-dove">
+            {priceNote}
           </p>
         </div>
         <PropertyCarousel>

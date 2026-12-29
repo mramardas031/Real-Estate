@@ -3,8 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="/images/villa-front.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/images/hero-sky.webp" type="image/webp" />
+    <script>
+      // The hero's pictures, which only the home page needs
+      if (location.pathname === '/') {
+        for (const name of ['villa-front', 'hero-sky']) {
+          const link = document.createElement('link')
+          Object.assign(link, { rel: 'preload', as: 'image', type: 'image/webp', href: `/images/${name}.webp` })
+          document.head.append(link)
+        }
+      }
+    </script>
     <link rel="preload" as="font" href="/fonts/poppins/Poppins-Medium.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="font" href="/fonts/poppins/Poppins-Bold.ttf" type="font/ttf" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
