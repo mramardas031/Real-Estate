@@ -5,35 +5,35 @@
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/poppins/Poppins-Light.ttf') format('truetype');
+  src: url('/fonts/poppins/Poppins-Light.woff2') format('woff2');
   font-weight: 300;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/poppins/Poppins-Regular.ttf') format('truetype');
+  src: url('/fonts/poppins/Poppins-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+  src: url('/fonts/poppins/Poppins-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/poppins/Poppins-SemiBold.ttf') format('truetype');
+  src: url('/fonts/poppins/Poppins-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/poppins/Poppins-Bold.ttf') format('truetype');
+  src: url('/fonts/poppins/Poppins-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -41,7 +41,7 @@
 @theme {
   --font-sans: 'Poppins', system-ui, sans-serif;
 
-  /* Sampled from "colour palate.jpg": Black, Dove Grey and Casper, plus a deeper
+  /* Sampled from "design-source/images/colour palate.jpg": Black, Dove Grey and Casper, plus a deeper
      black for the dark panels and a light Casper for small text. */
   --color-ink: #161616;
   --color-coal: #262626;

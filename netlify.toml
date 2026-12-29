@@ -1,0 +1,30 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Missing files stay "not found" instead of returning the page
+[[redirects]]
+  from = "/assets/*"
+  to = "/404"
+  status = 404
+
+[[redirects]]
+  from = "/images/*"
+  to = "/404"
+  status = 404
+
+# React Router handles every other address
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
